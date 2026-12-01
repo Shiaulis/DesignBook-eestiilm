@@ -1418,7 +1418,7 @@ const hideToast = () => {
   clearTimeout(toast._t);
   if (document.activeElement === toastClose) {
     const target = toastTrigger && toastTrigger.isConnected ? toastTrigger : $('themeToggle');
-    if (target) target.focus({ preventScroll: true });
+    if (target) target.focus();
   }
   toast.classList.remove('show');
   toastClose.disabled = true;
