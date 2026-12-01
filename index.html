@@ -7,20 +7,39 @@
 <style>
 :root {
   color-scheme: light dark;
+  /* Core UI & semantic color tokens */
   --page: #FAF5F1; --card: #FFFFFF; --ink: #1E1A2B; --muted: #625A6E; --line: #ECE4DD; --chip: #F3ECE6;
-  --accent: #B0452C; --on-accent: #FFFFFF; --cold: #3D5A80; --warm: #B0452C;
+  --accent: #B0452C; --accent-hover: #963822; --accent-active: #7F2E1C; --on-accent: #FFFFFF;
+  --ctrl-border: #8E8699;
+  --cold: #3D5A80; --warm: #B0452C;
   --good: #1d7a45; --ok: #8a5a00; --bad: #b42318;
+  /* 8 px spacing scale (with 4 px micro step) */
+  --sp-1: 0.25rem;  /*  4 px */
+  --sp-2: 0.5rem;   /*  8 px */
+  --sp-3: 0.75rem;  /* 12 px */
+  --sp-4: 1rem;     /* 16 px */
+  --sp-6: 1.5rem;   /* 24 px */
+  --sp-8: 2rem;     /* 32 px */
+  --sp-12: 3rem;    /* 48 px */
+  --sp-16: 4rem;    /* 64 px */
+  --radius-card: 20px;
+  --radius-sub: 16px;
+  --radius-ctrl: 12px;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --page: #15121C; --card: #201B29; --ink: #F4EEF3; --muted: #ABA2B5; --line: #2E2738; --chip: #2A2433;
-    --accent: #F2936F; --on-accent: #15121C; --cold: #9DB6D8; --warm: #F2936F;
+    --accent: #F2936F; --accent-hover: #F5A78A; --accent-active: #DF7F5B; --on-accent: #15121C;
+    --ctrl-border: #9A92A6;
+    --cold: #9DB6D8; --warm: #F2936F;
     --good: #57d38c; --ok: #f2c04b; --bad: #ff8a80;
   }
 }
 :root[data-theme="dark"] {
   --page: #15121C; --card: #201B29; --ink: #F4EEF3; --muted: #ABA2B5; --line: #2E2738; --chip: #2A2433;
-  --accent: #F2936F; --on-accent: #15121C; --cold: #9DB6D8; --warm: #F2936F;
+  --accent: #F2936F; --accent-hover: #F5A78A; --accent-active: #DF7F5B; --on-accent: #15121C;
+  --ctrl-border: #9A92A6;
+  --cold: #9DB6D8; --warm: #F2936F;
   --good: #57d38c; --ok: #f2c04b; --bad: #ff8a80;
 }
 @font-face {
@@ -32,6 +51,7 @@
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
+[id] { scroll-margin-top: var(--sp-6); }
 body {
   margin: 0;
   background: var(--page);
@@ -39,9 +59,9 @@ body {
   font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   text-align: start;
 }
-main { max-width: 1080px; margin: 0 auto; padding: 2rem 1rem 5rem; }
+main { max-width: 1080px; margin: 0 auto; padding: var(--sp-8) var(--sp-4) var(--sp-16); }
 h1 {
-  font: 700 clamp(2.125rem, 1.4rem + 3vw, 3.75rem)/1.04 ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif;
+  font: 700 clamp(2.25rem, 1.5rem + 3vw, 3.75rem)/1.05 ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif;
   letter-spacing: -0.02em;
   text-wrap: balance;
   margin: 0;
@@ -50,136 +70,211 @@ h2 {
   font: 700 clamp(1.5rem, 1.25rem + 1vw, 1.875rem)/1.15 ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif;
   letter-spacing: -0.01em;
   text-wrap: balance;
-  margin: 4.5rem 0 0.375rem;
+  margin: var(--sp-16) 0 var(--sp-2);
 }
-h3 { font-size: 1.125rem; line-height: 1.3; margin: 1.75rem 0 0.375rem; text-wrap: balance; }
-p { margin: 0 0 0.75rem; max-width: 72ch; text-wrap: pretty; }
-a { color: var(--accent); text-underline-offset: 3px; }
+h3 { font-size: 1.125rem; line-height: 1.3; margin: var(--sp-8) 0 var(--sp-2); text-wrap: balance; }
+h4 { font-size: 0.9375rem; line-height: 1.35; margin: var(--sp-6) 0 var(--sp-2); text-wrap: balance; }
+p { margin: 0 0 var(--sp-3); max-width: 72ch; text-wrap: pretty; }
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color 150ms ease-out, text-decoration-thickness 150ms ease-out;
+}
+a:hover { color: var(--accent-hover); text-decoration-thickness: 2px; }
+a:active { color: var(--accent-active); }
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
 .lead { color: var(--muted); font-size: 1.125rem; line-height: 1.5; max-width: 64ch; }
 .muted { color: var(--muted); }
-.small { font-size: 0.84rem; line-height: 1.5; }
+.small { font-size: 0.875rem; line-height: 1.5; }
 code {
-  font: 0.82rem/1.4 ui-monospace, "SF Mono", Menlo, monospace;
+  font: 0.8125rem/1.4 ui-monospace, "SF Mono", Menlo, monospace;
   background: var(--chip);
-  padding: 1px 5px;
-  border-radius: 5px;
+  padding: 1px var(--sp-1);
+  border-radius: 6px;
 }
 #assets code { overflow-wrap: anywhere; }
 .num {
-  display: inline-flex; width: 1.875rem; height: 1.875rem; border-radius: 50%;
+  display: inline-flex; width: 2rem; height: 2rem; border-radius: 50%;
   background: var(--accent); color: var(--on-accent);
   align-items: center; justify-content: center;
-  font: 700 0.94rem/1 ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
-  margin-right: 0.625rem; vertical-align: 3px;
+  font: 700 0.9375rem/1 ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif;
+  margin-right: var(--sp-3); vertical-align: 2px;
 }
-.panel { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 1.375rem; margin-top: 1rem; }
-.panel ul { margin: 0.375rem 0 0; padding-left: 1.25rem; }
-.panel li { margin: 0.25rem 0; }
-.note { border-left: 3px solid var(--accent); padding: 0.25rem 0 0.25rem 0.75rem; margin: 0.875rem 0; max-width: 72ch; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-card); padding: var(--sp-6); margin-top: var(--sp-4); }
+.panel ul { margin: var(--sp-2) 0 0; padding-left: var(--sp-4); }
+.panel li { margin: var(--sp-1) 0; }
+.note { border-left: 3px solid var(--accent); padding: var(--sp-1) 0 var(--sp-1) var(--sp-3); margin: var(--sp-4) 0; max-width: 72ch; }
+.position-card {
+  background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+  border-radius: var(--radius-sub); padding: var(--sp-6); margin-top: var(--sp-4);
+}
+.position-card .kicker {
+  font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--accent); margin-bottom: var(--sp-2);
+}
+.position-card blockquote {
+  margin: 0; font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.25rem); line-height: 1.45;
+  color: var(--ink); max-width: 68ch; text-wrap: pretty;
+}
 .theme-toggle {
-  position: fixed; top: 12px; right: 12px; z-index: 5;
-  background: var(--card); color: var(--ink); border: 1px solid var(--line);
-  border-radius: 999px; min-block-size: 36px; padding: 0.375rem 0.875rem;
-  font: inherit; font-size: 0.8125rem; cursor: pointer;
+  position: fixed; top: var(--sp-3); right: var(--sp-3); z-index: 5;
+  background: var(--card); color: var(--ink); border: 1px solid var(--ctrl-border);
+  border-radius: 999px; min-block-size: 40px; padding: var(--sp-2) var(--sp-4);
+  font: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer;
+  transition: border-color 150ms ease-out, background-color 150ms ease-out, scale 150ms ease-out;
 }
-.theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-nav.toc { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.375rem; }
+.theme-toggle:hover { border-color: var(--accent); background: var(--chip); }
+.theme-toggle:active { scale: 0.97; }
+nav.toc { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-6); }
 nav.toc a {
+  display: inline-flex; align-items: center; min-block-size: 36px;
   color: var(--ink); text-decoration: none; background: var(--card);
-  border: 1px solid var(--line); padding: 0.375rem 0.75rem; border-radius: 999px; font-size: 0.875rem;
+  border: 1px solid var(--line); padding: var(--sp-1) var(--sp-3); border-radius: 999px; font-size: 0.875rem;
+  transition: border-color 150ms ease-out, background-color 150ms ease-out, color 150ms ease-out, scale 150ms ease-out;
 }
-nav.toc a:hover { border-color: var(--accent); }
+nav.toc a:hover { border-color: var(--accent); background: var(--chip); color: var(--accent); }
+nav.toc a:active { scale: 0.97; }
 nav.toc a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (pointer: coarse) {
+  .theme-toggle, nav.toc a { min-block-size: 44px; }
+}
 
 /* tables */
 .table-wrap { overflow-x: auto; max-inline-size: 100%; }
-.table-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 10px; }
-table { border-collapse: collapse; width: 100%; font-size: 0.84rem; line-height: 1.45; }
-th, td { text-align: start; padding: 0.5rem 0.625rem; border-bottom: 1px solid var(--line); vertical-align: middle; overflow-wrap: break-word; }
-thead th { color: var(--muted); font-weight: 600; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; text-wrap: balance; }
+.table-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: var(--radius-ctrl); }
+table { border-collapse: collapse; width: 100%; font-size: 0.875rem; line-height: 1.45; }
+th, td { text-align: start; padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--line); vertical-align: middle; overflow-wrap: break-word; }
+thead th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; text-wrap: balance; }
 tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transform: none; letter-spacing: normal; }
-.group-row td { background: var(--chip); color: var(--muted); font-weight: 700; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.375rem 0.625rem; }
+tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+.group-row td { background: var(--chip); color: var(--muted); font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; padding: var(--sp-2) var(--sp-3); }
 .nowrap { white-space: nowrap; }
-.sw { display: inline-block; width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(127,127,127,.3); vertical-align: middle; margin-right: 6px; }
-.pair { display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-block-size: 26px; border-radius: 7px; font-weight: 600; padding: 0 8px; border: 1px solid rgba(127,127,127,.25); }
-.lvl { font-weight: 700; font-size: 0.72rem; }
+.num-col { text-align: end; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sw {
+  display: inline-block; width: 20px; height: 20px; border-radius: 6px;
+  border: 1px solid rgba(127,127,127,.3); vertical-align: middle; margin-right: var(--sp-2);
+  forced-color-adjust: none;
+}
+.pair { display: inline-flex; align-items: center; justify-content: center; min-width: 48px; min-block-size: 28px; border-radius: 8px; font-weight: 600; padding: 0 var(--sp-2); border: 1px solid rgba(127,127,127,.25); forced-color-adjust: none; }
+.lvl { font-weight: 700; font-size: 0.75rem; margin-left: var(--sp-1); }
 .lvl.aaa, .lvl.aa { color: var(--good); }
 .lvl.large { color: var(--ok); }
 .lvl.fail { color: var(--bad); }
 
 /* shared grids */
-.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: 0.875rem; margin-top: 0.875rem; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: var(--sp-4); margin-top: var(--sp-4); }
 .grid-2 > * { min-width: 0; }
 .grid-2 .panel { margin: 0; }
-.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 0.875rem; margin-top: 1rem; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: var(--sp-4); margin-top: var(--sp-4); }
 .grid-3 > * { min-width: 0; }
-.grid-3 .panel { margin: 0; padding: 1.125rem; }
-.grid-3 b { display: block; font-size: 1rem; margin-bottom: 0.25rem; }
+.grid-3 .panel { margin: 0; padding: var(--sp-4); }
+.grid-3 b { display: block; font-size: 1rem; margin-bottom: var(--sp-1); }
 
 /* cover & positioning */
-.cover { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2rem; align-items: center; margin-top: 0.625rem; }
-.cover img { width: min(220px, 56vw); height: auto; display: block; }
-@media (max-width: 720px) { .cover { grid-template-columns: 1fr; } }
-.strip { display: grid; grid-template-columns: 150px 1fr; gap: 0.875rem; align-items: center; margin: 0.5rem 0; }
+.cover { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-8); align-items: center; margin-top: var(--sp-2); }
+.cover img { width: min(224px, 56vw); height: auto; display: block; }
+@media (max-width: 720px) { .cover { grid-template-columns: 1fr; gap: var(--sp-6); } }
+.strip { display: grid; grid-template-columns: 152px 1fr; gap: var(--sp-4); align-items: center; margin: var(--sp-2) 0; }
 .strip .label { font-weight: 700; font-size: 0.875rem; }
 .strip .label span { display: block; font-weight: 400; color: var(--muted); font-size: 0.75rem; }
-.bar { display: flex; height: 48px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+.bar { display: flex; height: 48px; border-radius: var(--radius-ctrl); overflow: hidden; border: 1px solid var(--line); forced-color-adjust: none; }
 .bar div { flex: 1; }
 .bar div.wide { flex: 2.2; }
-@media (max-width: 600px) { .strip { grid-template-columns: 1fr; gap: 0.375rem; } }
+@media (max-width: 600px) { .strip { grid-template-columns: 1fr; gap: var(--sp-2); } }
+.dont-list { list-style: none; padding: 0; margin: var(--sp-3) 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: var(--sp-3); }
+.dont-list li {
+  margin: 0; padding: var(--sp-3) var(--sp-4); border-radius: var(--radius-ctrl);
+  background: var(--card); border: 1px solid var(--line);
+}
+.dont-list strong { display: block; color: var(--ink); margin-bottom: var(--sp-1); }
+.dont-list .dont-tag { color: var(--bad); font-weight: 700; margin-right: var(--sp-1); }
 
 /* icon & brand marks */
-.looks { display: grid; grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); gap: 0.75rem; margin-top: 0.875rem; }
+.looks { display: grid; grid-template-columns: repeat(auto-fit, minmax(136px, 1fr)); gap: var(--sp-3); margin-top: var(--sp-4); }
 .looks figure, .sizes figure { margin: 0; text-align: center; font-size: 0.75rem; color: var(--muted); }
-.stage { border-radius: 18px; padding: 10px; }
+.stage { border-radius: var(--radius-sub); padding: var(--sp-2); forced-color-adjust: none; }
 .stage img { width: 100%; height: auto; display: block; }
 .stage.light { background: linear-gradient(160deg, #e6e2dc, #f4ece6); }
 .stage.dark { background: #000; }
 .stage.tl { background: #e9e6e2; }
 .stage.photo { background: linear-gradient(160deg, #7c8f9e, #c99476 55%, #4c5f45); }
-.sizes { display: flex; align-items: flex-end; gap: 1.125rem; flex-wrap: wrap; margin-top: 0.875rem; }
-.construct { display: grid; grid-template-columns: minmax(240px, 340px) minmax(0, 1fr); gap: 1.375rem; align-items: start; margin-top: 0.75rem; }
+.sizes { display: flex; align-items: flex-end; gap: var(--sp-6); flex-wrap: wrap; margin-top: var(--sp-4); }
+.construct { display: grid; grid-template-columns: minmax(240px, 344px) minmax(0, 1fr); gap: var(--sp-6); align-items: start; margin-top: var(--sp-3); }
 @media (max-width: 760px) { .construct { grid-template-columns: minmax(0, 1fr); } }
-.construct svg { width: 100%; height: auto; border-radius: 22%; background: linear-gradient(180deg, #3B2C5A, #F29E7A); }
-.dodont { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 0.875rem; margin-top: 0.75rem; }
-.dodont figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 0.75rem; }
-.dodont .stage { max-width: 160px; margin: 0 auto 0.5rem; }
+.construct svg { width: 100%; height: auto; border-radius: 22%; background: linear-gradient(180deg, #3B2C5A, #F29E7A); forced-color-adjust: none; }
+.dodont { display: grid; grid-template-columns: repeat(auto-fit, minmax(192px, 1fr)); gap: var(--sp-4); margin-top: var(--sp-3); }
+.dodont figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sub); padding: var(--sp-3); }
+.dodont .stage { max-width: 160px; margin: 0 auto var(--sp-2); }
 .dodont figcaption { font-size: 0.8125rem; line-height: 1.45; }
 .do { color: var(--good); font-weight: 700; }
 .dont { color: var(--bad); font-weight: 700; }
 
-.fav-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.375rem; }
-.fav-row figure { margin: 0; text-align: center; font-size: 0.75rem; color: var(--muted); }
-.fav-row svg { display: block; margin: 0 auto 0.375rem; }
-.touch { width: 90px; height: 90px; display: block; margin: 0 auto 0.375rem; }
-.badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.875rem 1.25rem; }
-.badge-chip { padding: 12px; border-radius: 12px; border: 1px solid var(--line); display: inline-flex; }
+.fav-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-4) var(--sp-6); }
+.fav-row figure { margin: 0; text-align: center; font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fav-row svg { display: block; margin: 0 auto var(--sp-2); }
+.touch { width: 88px; height: 88px; display: block; margin: 0 auto var(--sp-2); }
+.mono-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: var(--sp-3); margin-top: var(--sp-3); }
+.mono-stage {
+  border-radius: var(--radius-ctrl); border: 1px solid var(--line); padding: var(--sp-4);
+  display: flex; flex-direction: column; gap: var(--sp-3); forced-color-adjust: none;
+}
+.mono-stage.l { background: #FAF5F1; color: #1E1A2B; color-scheme: only light; }
+.mono-stage.d { background: #15121C; color: #F4EEF3; color-scheme: only dark; }
+.mono-stage .mono-kicker { font-size: 0.75rem; font-weight: 600; opacity: 0.75; }
+.mono-samples { display: flex; align-items: flex-end; gap: var(--sp-6); flex-wrap: wrap; }
+.mono-samples figure { margin: 0; text-align: center; font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+.mono-samples svg { display: block; margin: 0 auto var(--sp-1); }
+.badge-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); }
+.badge-chip { padding: var(--sp-3); border-radius: var(--radius-ctrl); border: 1px solid var(--line); display: inline-flex; forced-color-adjust: none; }
 .badge-chip.l { background: #FAF5F1; color: #1E1A2B; color-scheme: only light; }
 .badge-chip.d { background: #15121C; color: #F4EEF3; color-scheme: only dark; }
 .badge-chip img { height: 40px; width: auto; display: block; }
-.og-frame { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-top: 0.875rem; container-type: inline-size; }
+.og-frame { border: 1px solid var(--line); border-radius: var(--radius-sub); overflow: hidden; margin-top: var(--sp-4); container-type: inline-size; }
 .og {
   position: relative; width: 100%; aspect-ratio: 1200 / 630;
   display: flex; align-items: center; gap: 5.3cqi; padding: 0 8cqi;
   background: #FAF5F1; color: #1E1A2B; color-scheme: only light;
   font-family: "Nunito", ui-rounded, system-ui, sans-serif;
+  forced-color-adjust: none;
 }
 .og img { width: 21.7cqi; height: 21.7cqi; flex: none; display: block; }
 .og .wm-big { font-size: 8.6cqi; font-weight: 800; line-height: 1; letter-spacing: -0.02em; margin: 0 0 2cqi; color: #1E1A2B; }
 .og .url { font-size: 2.2cqi; font-weight: 600; color: #B0452C; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 .og .horizon { position: absolute; left: 0; right: 0; bottom: 0; height: 1cqi; min-height: 4px; background: linear-gradient(90deg, #3B2C5A, #F29E7A); }
 .og-fig { margin: 0; }
-.og-fig figcaption { font-size: 0.75rem; color: var(--muted); margin-top: 0.375rem; }
+.og-fig figcaption { font-size: 0.75rem; color: var(--muted); margin-top: var(--sp-2); }
 
 /* palette */
-.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.625rem; margin-top: 0.75rem; }
-.swc { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--card); font-size: 0.78rem; cursor: copy; }
+.swatch-group { margin-top: var(--sp-6); }
+.swatch-group:first-child { margin-top: var(--sp-4); }
+.swatch-group-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-1) var(--sp-4); margin-bottom: var(--sp-2); }
+.swatch-group-head h3 { margin: 0; font-size: 1rem; }
+.swatch-group-head .small { margin: 0; }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--sp-3); }
+.swc {
+  border: 1px solid var(--line); border-radius: var(--radius-sub); overflow: hidden;
+  background: var(--card); font-size: 0.8125rem; cursor: copy;
+  transition: border-color 150ms ease-out, scale 150ms ease-out;
+}
+.swc:hover { border-color: var(--accent); }
+.swc:active { scale: 0.98; }
 .swc .chips { display: flex; height: 56px; }
-.swc .chips button { flex: 1; border: 0; padding: 0; margin: 0; border-radius: 0; cursor: copy; }
+.swc .chips button {
+  flex: 1; border: 0; padding: 0; margin: 0; border-radius: 0; cursor: copy;
+  forced-color-adjust: none;
+  transition: filter 150ms ease-out;
+}
+.swc .chips button:hover { filter: brightness(0.96); }
 .swc .chips button:focus-visible { outline: 2px solid transparent; box-shadow: inset 0 0 0 2px var(--card), inset 0 0 0 4px var(--ink); }
-.swc .meta { padding: 0.45rem 0.55rem; line-height: 1.35; }
-.swc .meta b { display: block; font-size: 0.8125rem; }
-.swc code { background: none; padding: 0; font-size: 0.72rem; }
+.swc .meta { padding: var(--sp-2) var(--sp-3); line-height: 1.4; }
+.swc .meta b { display: block; font-size: 0.875rem; }
+.swc code { background: none; padding: 0; font-size: 0.75rem; }
 
 /* typography */
 .t-rounded { font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif; }
@@ -191,137 +286,183 @@ tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transfo
 .t-cold { color: var(--cold); }
 .t-warm { color: var(--warm); }
 .t-acc { color: var(--accent); }
-.type-specimen { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.625rem 1.5rem; }
+.type-specimen { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-2) var(--sp-6); }
 .type-specimen .hero-num { font-size: clamp(2rem, 1.3rem + 3vw, 3.25rem); font-weight: 700; line-height: 1.06; letter-spacing: -0.02em; }
 .type-specimen .diacritics { font-size: clamp(1.125rem, 0.95rem + 0.9vw, 1.625rem); font-weight: 600; line-height: 1.25; color: var(--muted); }
 .spec-sample { display: inline-block; line-height: 1.25; white-space: nowrap; }
 
 /* isolated light/dark token specimens (non-normative) */
 .token-stage {
-  --bg: #FAF5F1; --surface: #FFFFFF; --text: #1E1A2B; --sec: #625A6E; --sep: #ECE4DD;
-  --acc: #B0452C; --on-acc: #FFFFFF; --cold: #3D5A80; --warm: #B0452C;
+  --bg: #FAF5F1; --surface: #FFFFFF; --chip-s: #F3ECE6; --text: #1E1A2B; --sec: #625A6E; --sep: #ECE4DD;
+  --ctrl-b: #8E8699; --acc: #B0452C; --acc-h: #963822; --acc-a: #7F2E1C; --on-acc: #FFFFFF;
+  --cold: #3D5A80; --warm: #B0452C;
   color-scheme: only light;
   background: var(--bg); color: var(--text);
-  border: 1px solid var(--line); border-radius: 20px; padding: 1.25rem;
+  border: 1px solid var(--line); border-radius: var(--radius-card); padding: var(--sp-6);
 }
 .token-stage.d {
-  --bg: #15121C; --surface: #201B29; --text: #F4EEF3; --sec: #ABA2B5; --sep: #2E2738;
-  --acc: #F2936F; --on-acc: #15121C; --cold: #9DB6D8; --warm: #F2936F;
+  --bg: #15121C; --surface: #201B29; --chip-s: #2A2433; --text: #F4EEF3; --sec: #ABA2B5; --sep: #2E2738;
+  --ctrl-b: #9A92A6; --acc: #F2936F; --acc-h: #F5A78A; --acc-a: #DF7F5B; --on-acc: #15121C;
+  --cold: #9DB6D8; --warm: #F2936F;
   color-scheme: only dark;
   background: var(--bg); color: var(--text);
 }
 .stage-kicker {
-  font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
-  color: var(--sec); margin: 0 0 0.875rem;
+  font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--sec); margin: 0 0 var(--sp-4);
 }
 .type-abstract-title { font-size: 1.875rem; font-weight: 700; line-height: 1.12; letter-spacing: -0.02em; color: var(--text); }
-.type-abstract-sub { font-size: 1.375rem; font-weight: 600; line-height: 1.25; margin-top: 0.375rem; color: var(--text); }
-.type-abstract-body { font-size: 1.0625rem; line-height: 1.45; margin-top: 0.625rem; color: var(--text); }
-.type-abstract-meta { font-size: 0.8125rem; line-height: 1.4; margin-top: 0.625rem; color: var(--sec); }
-.type-abstract-card { background: var(--surface); border: 1px solid var(--sep); border-radius: 16px; padding: 0.875rem 1rem; margin-top: 0.75rem; }
+.type-abstract-sub { font-size: 1.375rem; font-weight: 600; line-height: 1.25; margin-top: var(--sp-1); color: var(--text); }
+.type-abstract-body { font-size: 1.0625rem; line-height: 1.45; margin-top: var(--sp-2); color: var(--text); }
+.type-abstract-meta { font-size: 0.8125rem; line-height: 1.4; margin-top: var(--sp-2); color: var(--sec); }
+.type-abstract-card { background: var(--surface); border: 1px solid var(--sep); border-radius: var(--radius-sub); padding: var(--sp-4); margin-top: var(--sp-3); }
 .c-cold { color: var(--cold); }
 .c-warm { color: var(--warm); }
 .c-sec { color: var(--sec); }
 .c-acc { color: var(--acc); }
 
 /* weather symbols */
-.sym-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.875rem; margin-top: 0.75rem; }
-.sym-modes figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 0.75rem; }
-.sym-modes figcaption { font-size: 0.8125rem; line-height: 1.45; margin-top: 0.625rem; }
-.sym-strip { display: grid; grid-template-columns: 1fr 1fr; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
-.sym-strip .half { display: flex; align-items: center; justify-content: center; padding: 14px 8px; }
+.sym-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--sp-4); margin-top: var(--sp-3); }
+.sym-modes figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sub); padding: var(--sp-3); }
+.sym-modes figcaption { font-size: 0.8125rem; line-height: 1.45; margin-top: var(--sp-3); }
+.sym-strip { display: grid; grid-template-columns: 1fr 1fr; border-radius: var(--radius-ctrl); overflow: hidden; border: 1px solid var(--line); }
+.sym-strip .half { display: flex; align-items: center; justify-content: center; padding: var(--sp-4) var(--sp-2); forced-color-adjust: none; }
 .sym-strip .half.l { background: #FFFFFF; color: #1E1A2B; color-scheme: only light; }
 .sym-strip .half.d { background: #201B29; color: #F4EEF3; color-scheme: only dark; }
-.sym-strip .half img { width: 100%; max-width: 118px; height: auto; display: block; }
-.sym-dn { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: 0.875rem; margin-top: 0.75rem; }
-.sym-dn-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 1rem; }
-.sym-dn-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0.625rem; align-items: center; margin-top: 0.625rem; }
-.sym-dn-pair { display: grid; grid-template-columns: 1fr 1fr; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
-.sym-dn-pair span { display: flex; align-items: center; justify-content: center; padding: 12px 6px; }
+.sym-strip .half img { width: 100%; max-width: 120px; height: auto; display: block; }
+.sym-dn { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr)); gap: var(--sp-4); margin-top: var(--sp-3); }
+.sym-dn-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sub); padding: var(--sp-4); }
+.sym-dn-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: var(--sp-3); align-items: center; margin-top: var(--sp-3); }
+.sym-dn-pair { display: grid; grid-template-columns: 1fr 1fr; border-radius: var(--radius-ctrl); overflow: hidden; border: 1px solid var(--line); }
+.sym-dn-pair span { display: flex; align-items: center; justify-content: center; padding: var(--sp-3) var(--sp-2); forced-color-adjust: none; }
 .sym-dn-pair span.l { background: #FFFFFF; color: #1E1A2B; color-scheme: only light; }
 .sym-dn-pair span.d { background: #201B29; color: #F4EEF3; color-scheme: only dark; }
-.sym-dn-pair img { width: 38px; height: 38px; display: block; }
-.sym-dn-meta { font-size: 0.75rem; color: var(--muted); text-align: center; margin-top: 0.375rem; }
+.sym-dn-pair img { width: 40px; height: 40px; display: block; }
+.sym-dn-meta { font-size: 0.75rem; color: var(--muted); text-align: center; margin-top: var(--sp-2); }
 .sym-dn-arrow { color: var(--muted); font-size: 1rem; text-align: center; }
-.sym-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
-.sym-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+.sym-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(216px, 1fr)); gap: var(--sp-3); margin-top: var(--sp-3); }
+.sym-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sub); overflow: hidden; display: flex; flex-direction: column; }
 .sym-card .chips { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); }
-.sym-card .chips span { display: flex; align-items: center; justify-content: center; padding: 14px 8px; }
+.sym-card .chips span { display: flex; align-items: center; justify-content: center; padding: var(--sp-4) var(--sp-2); forced-color-adjust: none; }
 .sym-card .chips span.l { background: #FFFFFF; color: #1E1A2B; color-scheme: only light; }
 .sym-card .chips span.d { background: #201B29; color: #F4EEF3; color-scheme: only dark; }
 .sym-card .chips img { width: 40px; height: 40px; display: block; }
-.sym-card .meta { padding: 0.625rem 0.75rem; font-size: 0.78rem; line-height: 1.4; }
-.sym-card .meta .top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 2px; }
-.sym-card .meta b { font-size: 0.84rem; }
-.sym-card .meta code { font-size: 0.72rem; }
-.sym-card .meta p { margin: 0.3rem 0 0; color: var(--muted); font-size: 0.75rem; max-width: none; }
-.tag { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 0.6875rem; font-weight: 600; background: var(--chip); color: var(--ink); white-space: nowrap; }
-.sym-sizes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 0.875rem; margin-top: 0.75rem; }
-.sym-size-box { border-radius: 18px; border: 1px solid var(--line); padding: 1.125rem; display: flex; align-items: flex-end; justify-content: space-around; gap: 0.75rem; flex-wrap: wrap; }
+.sym-card .meta { padding: var(--sp-3); font-size: 0.8125rem; line-height: 1.4; }
+.sym-card .meta .top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); margin-bottom: var(--sp-1); }
+.sym-card .meta b { font-size: 0.875rem; }
+.sym-card .meta code { font-size: 0.75rem; }
+.sym-card .meta p { margin: var(--sp-1) 0 0; color: var(--muted); font-size: 0.75rem; max-width: none; }
+.tag { display: inline-block; padding: 2px var(--sp-2); border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: var(--chip); color: var(--ink); white-space: nowrap; }
+.sym-sizes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: var(--sp-4); margin-top: var(--sp-3); }
+.sym-size-box { border-radius: var(--radius-sub); border: 1px solid var(--line); padding: var(--sp-4); display: flex; align-items: flex-end; justify-content: space-around; gap: var(--sp-3); flex-wrap: wrap; forced-color-adjust: none; }
 .sym-size-box.l { background: #FFFFFF; color: #1E1A2B; color-scheme: only light; }
 .sym-size-box.d { background: #201B29; color: #F4EEF3; color-scheme: only dark; }
-.sym-size-box figure { margin: 0; text-align: center; font-size: 0.75rem; }
+.sym-size-box figure { margin: 0; text-align: center; font-size: 0.75rem; font-variant-numeric: tabular-nums; }
 .sym-size-box.l figure { color: #625A6E; }
 .sym-size-box.d figure { color: #ABA2B5; }
-.sym-size-box img { display: block; margin: 0 auto 0.375rem; }
-.sym-widgets { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; margin-top: 0.875rem; }
-.sym-widgets figure { margin: 0; font-size: 0.78rem; color: var(--muted); }
-.sym-widgets figcaption { margin-top: 0.375rem; }
-.w-stage { border-radius: 18px; padding: 0.875rem; border: 1px solid var(--line); }
+.sym-size-box img { display: block; margin: 0 auto var(--sp-2); }
+.sym-widgets { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--sp-3); margin-top: var(--sp-4); }
+.sym-widgets figure { margin: 0; font-size: 0.8125rem; color: var(--muted); }
+.sym-widgets figcaption { margin-top: var(--sp-2); }
+.w-stage { border-radius: var(--radius-sub); padding: var(--sp-3); border: 1px solid var(--line); forced-color-adjust: none; }
 .w-stage.td { background: #14111B; color: #F4EEF3; color-scheme: only dark; }
 .w-stage.tl { background: #ECE6E1; color: #1E1A2B; color-scheme: only light; }
 .w-stage.cl { background: linear-gradient(155deg, #9AB0BF, #E5B99E 56%, #7E9278); color: #1E1A2B; color-scheme: only light; }
 .w-stage.cd { background: linear-gradient(155deg, #241C36, #4C3446 58%, #1C2634); color: #F4EEF3; color-scheme: only dark; }
-.w-glass { border-radius: 12px; padding: 10px 8px; }
+.w-glass { border-radius: var(--radius-ctrl); padding: var(--sp-3) var(--sp-2); }
 .w-stage.td .w-glass { background: rgba(40, 32, 48, 0.92); border: 1px solid rgba(242, 147, 111, 0.25); }
 .w-stage.tl .w-glass { background: rgba(255, 255, 255, 0.85); border: 1px solid rgba(59, 44, 90, 0.16); }
 .w-stage.cl .w-glass { background: rgba(255, 255, 255, 0.42); border: 1px solid rgba(255, 255, 255, 0.55); }
 .w-stage.cd .w-glass { background: rgba(21, 18, 28, 0.48); border: 1px solid rgba(255, 255, 255, 0.18); }
 .w-glass img { width: 100%; height: auto; display: block; }
-.sym-mini { width: 22px; height: 22px; vertical-align: middle; }
-.sym-pill { display: inline-flex; align-items: center; padding: 3px 5px; border-radius: 7px; border: 1px solid var(--line); }
+.sym-mini { width: 24px; height: 24px; vertical-align: middle; }
+.sym-pill { display: inline-flex; align-items: center; padding: var(--sp-1); border-radius: 8px; border: 1px solid var(--line); forced-color-adjust: none; }
 .sym-pill.l { background: #FFFFFF; color: #1E1A2B; color-scheme: only light; }
 .sym-pill.d { background: #201B29; color: #F4EEF3; color-scheme: only dark; }
-.sym-prop-stack { display: flex; flex-direction: column; gap: 6px; }
-.sym-prop { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.sym-prop-stack { display: flex; flex-direction: column; gap: var(--sp-2); }
+.sym-prop { display: inline-flex; align-items: center; gap: var(--sp-2); white-space: nowrap; }
 
-/* surfaces & UI primitives */
-.horizon-sw { display: block; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #3B2C5A, #F29E7A); margin: 0.75rem 0 0.25rem; }
-.prim-row { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
-.prim-row + .prim-row { margin-top: 1.125rem; }
-.prim-lbl { display: block; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--sec); margin-bottom: 0.375rem; }
-.prim-link { color: var(--acc); text-decoration: underline 1px; text-underline-offset: 3px; font-size: 1rem; }
-.prim-link.hover { text-decoration-thickness: 2px; }
+/* surfaces, spacing & UI primitives */
+.horizon-sw { display: block; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #3B2C5A, #F29E7A); margin: var(--sp-3) 0 var(--sp-2); forced-color-adjust: none; }
+.space-bar-wrap { display: flex; align-items: center; min-width: 64px; }
+.space-bar { display: inline-block; height: 12px; border-radius: 4px; background: var(--accent); opacity: 0.85; forced-color-adjust: none; }
+.prim-group + .prim-group { margin-top: var(--sp-4); padding-top: var(--sp-4); border-top: 1px solid var(--sep); }
+.prim-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); }
+.prim-lbl { display: block; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--sec); margin-bottom: var(--sp-2); }
+.prim-link { color: var(--acc); text-decoration: underline 1px; text-underline-offset: 3px; font-size: 0.9375rem; }
+.prim-link.hover { text-decoration-thickness: 2px; color: var(--acc-h); }
 .prim-btn {
   display: inline-flex; align-items: center; justify-content: center;
-  min-block-size: 44px; padding: 0.625rem 1.25rem; border-radius: 12px;
-  background: var(--acc); color: var(--on-acc);
-  font-size: 0.95rem; font-weight: 600; text-decoration: none;
+  min-block-size: 44px; padding: var(--sp-2) var(--sp-4); border-radius: var(--radius-ctrl);
+  font-size: 0.875rem; font-weight: 600; text-decoration: none; border: 1px solid transparent;
+  line-height: 1.25;
 }
-.prim-focus { outline: 2px solid var(--acc); outline-offset: 3px; }
+.prim-btn.primary { background: var(--acc); color: var(--on-acc); }
+.prim-btn.secondary { background: var(--surface); color: var(--text); border-color: var(--ctrl-b); }
+.prim-btn.tertiary { background: transparent; color: var(--acc); padding-inline: var(--sp-3); }
+.prim-btn.st-hover { background: var(--acc-h); color: var(--on-acc); }
+.prim-btn.st-focus { background: var(--acc); color: var(--on-acc); outline: 2px solid var(--acc); outline-offset: 3px; }
+.prim-btn.st-active { background: var(--acc-a); color: var(--on-acc); transform: scale(0.97); }
+.prim-btn.st-disabled { background: var(--chip-s); color: var(--sec); border: 1px dashed var(--ctrl-b); cursor: not-allowed; }
+.prim-states { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; }
+.prim-states .prim-btn { min-block-size: 36px; padding: var(--sp-1) var(--sp-3); font-size: 0.8125rem; }
 .prim-seg {
-  display: inline-flex; border: 1px solid var(--sep); border-radius: 999px;
+  display: inline-flex; border: 1px solid var(--ctrl-b); border-radius: 999px;
   padding: 2px; background: var(--surface); line-height: 1.4;
 }
-.prim-seg span { padding: 0.2rem 0.7rem; border-radius: 999px; font-size: 0.8125rem; font-weight: 600; color: var(--sec); }
+.prim-seg span { padding: var(--sp-1) var(--sp-3); border-radius: 999px; font-size: 0.8125rem; font-weight: 600; color: var(--sec); }
 .prim-seg span.on { background: var(--text); color: var(--bg); }
 .prim-ic {
-  width: 42px; height: 42px; border-radius: 12px;
+  width: 44px; height: 44px; border-radius: var(--radius-ctrl);
   background: var(--surface); border: 1px solid var(--sep); color: var(--acc);
   display: inline-flex; align-items: center; justify-content: center;
 }
 .prim-card {
-  background: var(--surface); border: 1px solid var(--sep); border-radius: 16px;
-  padding: 0.75rem 1rem; min-width: 180px; flex: 1 1 180px;
+  background: var(--surface); border: 1px solid var(--sep); border-radius: var(--radius-sub);
+  padding: var(--sp-4); min-width: 184px; flex: 1 1 184px;
 }
-.prim-sep { height: 1px; background: var(--sep); margin: 0.5rem 0; }
+.prim-sep { height: 1px; background: var(--sep); margin: var(--sp-2) 0; }
+.state-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: var(--sp-4); margin-top: var(--sp-4); }
+.state-card {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-sub);
+  padding: var(--sp-4);
+}
+.state-card b { display: block; font-size: 0.9375rem; margin-bottom: var(--sp-1); }
+.state-card p { margin: 0; font-size: 0.875rem; color: var(--muted); }
+.anti-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: var(--sp-3); margin-top: var(--sp-3); list-style: none; padding: 0; }
+.anti-grid li {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-ctrl);
+  padding: var(--sp-3) var(--sp-4); font-size: 0.875rem; line-height: 1.45;
+}
+.anti-grid strong { display: block; margin-bottom: var(--sp-1); }
+.anti-grid .dont { margin-right: var(--sp-1); }
 
+/* toast notification (auto-dismiss 4 s, manually dismissible) */
 .toast {
-  position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
-  background: var(--ink); color: var(--page); padding: 0.5rem 0.875rem;
-  border-radius: 999px; font-size: 0.8125rem; opacity: 0; transition: opacity 0.2s; pointer-events: none;
+  position: fixed; bottom: var(--sp-4); left: 50%; transform: translateX(-50%) translateY(8px);
+  display: inline-flex; align-items: center; gap: var(--sp-2);
+  background: var(--ink); color: var(--page); padding: var(--sp-2) var(--sp-3) var(--sp-2) var(--sp-4);
+  border-radius: 999px; font-size: 0.8125rem; font-weight: 600;
+  opacity: 0; pointer-events: none; z-index: 10;
+  transition: opacity 180ms ease-out, transform 180ms ease-out;
 }
-.toast.show { opacity: 1; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+.toast-close {
+  border: 0; background: transparent; color: inherit; cursor: pointer;
+  width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 1rem; line-height: 1; padding: 0;
+}
+.toast-close:hover { background: rgba(127,127,127,0.28); }
+.toast-close:focus-visible { outline: 2px solid var(--page); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  .theme-toggle:active, nav.toc a:active, .swc:active { scale: none; }
+}
+@media (forced-colors: active) {
+  .theme-toggle, nav.toc a, .panel, .swc, .state-card, .anti-grid li { border: 1px solid CanvasText; }
+  a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px solid Highlight; }
+}
 
 @page { size: A4; margin: 12mm; }
 @media print {
@@ -330,16 +471,17 @@ tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transfo
   main { max-width: none; padding: 0; }
   body { font-size: 0.8125rem; }
   h2 { break-before: page; margin-top: 0; }
-  #position h2 { break-before: auto; margin-top: 1.75rem; }
-  .panel, figure, .swc, .strip, .token-stage, .sym-card, .sym-dn-card, .sym-size-box, tr { break-inside: avoid; }
+  #position h2 { break-before: auto; margin-top: var(--sp-6); }
+  thead { display: table-header-group; }
+  .panel, .position-card, figure, .swc, .strip, .token-stage, .sym-card, .sym-dn-card, .sym-size-box, .state-card, .mono-stage, .anti-grid li, .dont-list li, tr { break-inside: avoid; }
   .panel.table-wrap { break-inside: auto; }
-  h3 { break-after: avoid; }
+  h3, h4, .swatch-group-head { break-after: avoid; }
   .construct { grid-template-columns: 240px 1fr; }
   .construct svg { max-width: 240px; }
   .looks { grid-template-columns: repeat(6, 1fr); }
   .dodont, .sym-modes, .sym-widgets, .sym-grid { grid-template-columns: repeat(4, 1fr); }
-  .sym-card .meta code { font-size: 0.64rem; }
-  .cover img { width: 190px; }
+  .sym-card .meta code { font-size: 0.6875rem; }
+  .cover img { width: 192px; }
 }
 </style>
 </head>
@@ -347,11 +489,11 @@ tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transfo
 <button class="theme-toggle" id="themeToggle" type="button">Theme: auto</button>
 <main>
   <header>
-    <p class="muted small" style="margin:0 0 0.625rem">Eesti Ilm · Design Book · “Loojang”</p>
+    <p class="muted small" style="margin:0 0 var(--sp-2)">Eesti Ilm · Design Book · “Loojang”</p>
     <div class="cover">
       <div>
         <h1>Eesti Ilm<br>Design Book</h1>
-        <p class="lead" style="margin-top:1rem">Brand foundations for Eesti Ilm across iOS, widgets, and the web: positioning, icon and marks, color tokens, typography, weather symbols, and surface primitives.</p>
+        <p class="lead" style="margin-top:var(--sp-4)">Brand foundations for Eesti Ilm across iOS, widgets, and the web: positioning, icon and marks, color tokens, typography, weather symbols, spacing, and surface primitives.</p>
       </div>
       <img src="assets/icon/icon-Default.png" alt="Eesti Ilm app icon: a pale sun behind a white cloud on a plum-to-coral dusk gradient">
     </div>
@@ -370,14 +512,24 @@ tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transfo
   <section id="position">
     <h2><span class="num">1</span>Positioning</h2>
     <p class="muted">Most weather apps — including ILM+, the Environment Agency's official app — default to saturated blue, bright yellow, and thin white line art. Eesti Ilm takes the opposite side: the warm, calm light of an Estonian evening (“Loojang”).</p>
+
+    <div class="position-card">
+      <div class="kicker">Canonical positioning statement</div>
+      <blockquote><b>For</b> residents and visitors in Estonia checking daily conditions, <b>Eesti Ilm</b> is the <b>native weather companion</b> that <b>pairs Estonian Environment Agency forecasts with a calm, warm evening aesthetic built for instant legibility</b>.</blockquote>
+    </div>
+
     <div class="panel">
       <div class="strip"><div class="label">Eesti Ilm<span>Loojang</span></div><div class="bar"><div style="background:#FAF5F1"></div><div style="background:#B0452C"></div><div style="background:#3D5A80"></div><div style="background:#C9762C"></div><div style="background:#FFD9A0"></div><div class="wide" style="background:linear-gradient(90deg,#3B2C5A,#F29E7A)"></div></div></div>
       <div class="strip"><div class="label">ILM+<span>competitor</span></div><div class="bar"><div style="background:#FFFFFF"></div><div style="background:#000096"></div><div style="background:#000096"></div><div style="background:#FFD200"></div><div style="background:#1E1E1E"></div><div class="wide" style="background:#000096"></div></div></div>
+      <p class="small muted" style="margin:var(--sp-3) 0 0">Rationale: stepping away from saturated meteorological blue and yellow gives Eesti Ilm instant recognition on the Home Screen and lets cold and warm forecast readings stand out cleanly.</p>
     </div>
+
+    <h3>Three brand attributes</h3>
+    <p class="small muted">Every visual decision in this book serves the positioning statement above through three core attributes.</p>
     <div class="grid-3">
-      <div class="panel"><b>Warm, not blue</b><span class="small muted">Plum, coral, and rust instead of saturated blue and yellow.</span></div>
-      <div class="panel"><b>Calm and simple</b><span class="small muted">Few elements, soft solid shapes, no rays or thin line art.</span></div>
-      <div class="panel"><b>Readable first</b><span class="small muted">Every text color passes WCAG AA; icons and symbols hold up across light, dark, tinted, and clear modes.</span></div>
+      <div class="panel"><b>Warm</b><span class="small muted">Plum, coral, and terracotta replace generic blue and yellow so daily checks feel grounded in Estonian dusk light.</span></div>
+      <div class="panel"><b>Calm</b><span class="small muted">Soft solid shapes, generous breathing room, and restrained surfaces keep focus on the forecast instead of decorative chrome.</span></div>
+      <div class="panel"><b>Readable</b><span class="small muted">Mathematical WCAG AA contrast, tabular numerals, and clear light/dark/tinted rendering ensure numbers and symbols read at a glance.</span></div>
     </div>
 
     <h3>How to use this book</h3>
@@ -387,9 +539,9 @@ tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transfo
         <ul class="small">
           <li>Color tokens, semantic roles, and WCAG contrast floors.</li>
           <li>Icon artwork, construction geometry, and official brand mark rules.</li>
-          <li>Font pairings, tabular numerals, true minus sign, and Dynamic Type / scaling principles.</li>
+          <li>Font pairings, licenses, tabular numerals, true minus sign, and scaling principles.</li>
           <li>Weather symbol set, palette layers, day/night swaps, and hierarchical fallback.</li>
-          <li>Surface restraint: warm background, subtle cards, and the dusk gradient limited to brand marks and hairline accents.</li>
+          <li>Surface restraint, 8 px spacing rhythm, interactive state hierarchy, and anti-patterns.</li>
         </ul>
       </div>
       <div class="panel">
@@ -401,12 +553,21 @@ tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transfo
         </ul>
       </div>
     </div>
+
+    <h3>Brand don'ts</h3>
+    <p class="small muted">Guardrails that protect the Loojang identity across product, marketing, and documentation.</p>
+    <ul class="dont-list small">
+      <li><strong><span class="dont-tag">Don't</span> use saturated sky-blue or neon-yellow palettes</strong><span class="muted">That visual territory belongs to generic weather apps and ILM+, diluting Eesti Ilm's warm dusk positioning.</span></li>
+      <li><strong><span class="dont-tag">Don't</span> imply official agency endorsement</strong><span class="muted">Credit <code>ilmateenistus.ee</code> transparently as the forecast data source without crests, seals, or wording suggesting partnership.</span></li>
+      <li><strong><span class="dont-tag">Don't</span> flood content surfaces with the dusk gradient</strong><span class="muted">Keep the plum-to-coral gradient exclusive to brand marks and 4 px hairlines so cards and readings stay quiet and legible.</span></li>
+      <li><strong><span class="dont-tag">Don't</span> add extra display fonts or external font CDNs</strong><span class="muted">Stay strictly within two type families (rounded display + native system sans) with zero third-party font tracking.</span></li>
+    </ul>
   </section>
 
   <!-- 2 ICON & BRAND MARKS -->
   <section id="icon">
     <h2><span class="num">2</span>Icon &amp; brand marks</h2>
-    <p class="muted">A pale sun setting behind a soft cloud on a plum-to-coral dusk sky. Two layers, no text, built in Icon Composer so iOS applies native Liquid Glass highlights and shadows.</p>
+    <p class="muted">A pale sun setting behind a soft cloud on a plum-to-coral dusk sky. Two solid layers with zero text or rays preserve clean silhouettes from 1024 px down to 16 px while letting iOS apply native Liquid Glass depth.</p>
     <div class="looks">
       <figure><div class="stage light"><img src="assets/icon/icon-Default.png" alt="Default app icon"></div>Default</figure>
       <figure><div class="stage dark"><img src="assets/icon/icon-Dark.png" alt="Dark app icon"></div>Dark</figure>
@@ -450,7 +611,7 @@ tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transfo
             </tbody>
           </table>
         </div>
-        <p class="small muted" style="margin-top:0.625rem">The cloud must stay a single path. Built from overlapping circles, its edge shows seams and a doubled Liquid Glass rim.</p>
+        <p class="small muted" style="margin-top:var(--sp-3)">Rationale: keeping the cloud as one continuous closed path prevents internal edge seams and doubled Liquid Glass rim highlights.</p>
       </div>
     </div>
 
@@ -465,9 +626,9 @@ tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transfo
         </tbody>
       </table>
     </div>
-    <p class="small muted" style="margin-top:0.5rem">iOS derives tinted icons from luminance only. A white cloud over a light-grey sun keeps the two shapes distinct (4.5 : 1 to background, 1.8 : 1 between shapes); with default colors they merge into one blob.</p>
+    <p class="small muted" style="margin-top:var(--sp-2)">Rationale: iOS derives tinted icons from luminance alone, so pairing a white cloud with a light-grey sun keeps both shapes distinct (4.5 : 1 to background, 1.8 : 1 between shapes) instead of merging into one blob.</p>
 
-    <h3>Do and don't</h3>
+    <h3>Icon do and don't</h3>
     <div class="dodont">
       <figure><div class="stage light"><img src="assets/icon/icon-Default.png" alt=""></div><figcaption><span class="do">Do</span> use the icon as delivered, with the system mask and effects.</figcaption></figure>
       <figure><div class="stage dark"><img src="assets/dont-tinted.png" alt=""></div><figcaption><span class="dont">Don't</span> ship without the tinted layer colors: the sun and cloud merge.</figcaption></figure>
@@ -475,60 +636,92 @@ tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transfo
       <figure><div class="stage light"><img src="assets/dont-rays.png" alt=""></div><figcaption><span class="dont">Don't</span> add rays, raindrops, or text: they turn to noise at 29 pt.</figcaption></figure>
     </div>
 
-    <h3>Web &amp; marketing marks</h3>
+    <h3>Web, monochrome &amp; marketing marks</h3>
     <div class="grid-2">
       <div class="panel">
-        <b>Favicon &amp; touch icon</b>
-        <div class="fav-row" style="margin-top:0.75rem">
-          <figure><svg width="72" height="72" viewBox="0 0 100 100" aria-hidden="true"><use href="#favicon"/></svg>72</figure>
-          <figure><svg width="48" height="48" viewBox="0 0 100 100" aria-hidden="true"><use href="#favicon"/></svg>48</figure>
-          <figure><svg width="32" height="32" viewBox="0 0 100 100" aria-hidden="true"><use href="#favicon"/></svg>32</figure>
-          <figure><svg width="16" height="16" viewBox="0 0 100 100" aria-hidden="true"><use href="#favicon"/></svg>16</figure>
-          <figure><img class="touch" src="assets/icon/icon-square-864.png" alt="Square icon crop for apple-touch-icon">apple-touch-icon</figure>
+        <b>Favicon &amp; touch icon (tested down to 16 px)</b>
+        <div class="fav-row" style="margin-top:var(--sp-4)">
+          <figure><svg width="72" height="72" viewBox="0 0 100 100" aria-hidden="true"><use href="#favicon"/></svg>72 px</figure>
+          <figure><svg width="48" height="48" viewBox="0 0 100 100" aria-hidden="true"><use href="#favicon"/></svg>48 px</figure>
+          <figure><svg width="32" height="32" viewBox="0 0 100 100" aria-hidden="true"><use href="#favicon"/></svg>32 px</figure>
+          <figure><svg width="24" height="24" viewBox="0 0 100 100" aria-hidden="true"><use href="#favicon"/></svg>24 px</figure>
+          <figure><svg width="16" height="16" viewBox="0 0 100 100" aria-hidden="true"><use href="#favicon"/></svg>16 px</figure>
+          <figure><img class="touch" src="assets/icon/icon-square-864.png" alt="Square icon crop for apple-touch-icon">touch-icon</figure>
         </div>
-        <ul class="small" style="margin-top:0.75rem">
-          <li><code>favicon.svg</code> uses the icon's dusk gradient rounded square (22% radius), sun, and cloud — readable down to 16 px without a separate simplified mark. Pair with a 32 × 32 <code>favicon.ico</code> fallback.</li>
-          <li><code>apple-touch-icon.png</code> (180 × 180) is exported from the unmasked square centre crop (<code>icon-square-864.png</code>) so iOS applies its own corner mask cleanly.</li>
+        <ul class="small" style="margin-top:var(--sp-4)">
+          <li><code>favicon.svg</code> reuses the dusk gradient rounded square (22% radius), sun, and cloud — tested explicitly at 24 px and 16 px so browser tabs stay recognizable without a separate mark. Pair with a 32 × 32 <code>favicon.ico</code> fallback.</li>
+          <li><code>apple-touch-icon.png</code> (180 × 180) uses the unmasked square centre crop (<code>icon-square-864.png</code>) so iOS applies its own corner mask without edge haloing.</li>
         </ul>
       </div>
       <div class="panel">
+        <b>Single-color &amp; inverted mark</b>
+        <p class="small muted" style="margin-top:var(--sp-1)">Rationale: knocking out a clean optical gap between cloud and sun keeps the silhouette unmistakably legible in strict 1-color ink, inverted dark surfaces, and 24 px compact slots.</p>
+        <div class="mono-grid">
+          <div class="mono-stage l">
+            <span class="mono-kicker">Single-color · Light (#1E1A2B)</span>
+            <div class="mono-samples">
+              <figure><svg width="48" height="48" viewBox="0 0 100 100" role="img" aria-label="Single-color dark mark on light surface at 48 pixels"><use href="#mark-mono"/></svg>48 px</figure>
+              <figure><svg width="24" height="24" viewBox="0 0 100 100" aria-hidden="true"><use href="#mark-mono"/></svg>24 px</figure>
+            </div>
+          </div>
+          <div class="mono-stage d">
+            <span class="mono-kicker">Inverted · Dark (#F4EEF3)</span>
+            <div class="mono-samples">
+              <figure><svg width="48" height="48" viewBox="0 0 100 100" role="img" aria-label="Inverted white mark on dark surface at 48 pixels"><use href="#mark-mono"/></svg>48 px</figure>
+              <figure><svg width="24" height="24" viewBox="0 0 100 100" aria-hidden="true"><use href="#mark-mono"/></svg>24 px</figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
         <b>App Store badges &amp; data attribution</b>
-        <div class="badge-row" style="margin-top:0.75rem">
+        <div class="badge-row" style="margin-top:var(--sp-3)">
           <span class="badge-chip l"><img src="assets/website/app-store-badge-en-black.svg" alt="Download on the App Store, English black badge"></span>
           <span class="badge-chip d"><img src="assets/website/app-store-badge-en-white.svg" alt="Download on the App Store, English white badge"></span>
           <span class="badge-chip l"><img src="assets/website/app-store-badge-et-black.svg" alt="Download on the App Store, Estonian black badge"></span>
           <span class="badge-chip d"><img src="assets/website/app-store-badge-et-white.svg" alt="Download on the App Store, Estonian white badge"></span>
         </div>
-        <ul class="small" style="margin-top:0.75rem">
-          <li>Always use Apple's official unmodified badges from <code>assets/website/</code>: black on light surfaces, white on dark surfaces, matching the page language (<code>en</code> / <code>et</code>), at least 40 px tall with clear space ≥ ¼ of badge height.</li>
-          <li>Credit the Estonian Environment Agency (<code>ilmateenistus.ee</code>) as the forecast data source without styling or wording that implies official affiliation or partnership.</li>
+        <ul class="small" style="margin-top:var(--sp-3)">
+          <li>Always use Apple's official unmodified badges from <code>assets/website/</code>: black on light surfaces, white on dark surfaces, matching page language (<code>en</code> / <code>et</code>), at least 40 px tall with clear space ≥ ¼ of badge height.</li>
+          <li>Credit the Estonian Environment Agency (<code>ilmateenistus.ee</code>) as the forecast data source without styling or wording that implies official affiliation.</li>
         </ul>
       </div>
-    </div>
-
-    <div class="panel">
-      <b>Open Graph share card (1200 × 630)</b>
-      <p class="small muted" style="margin-top:0.25rem">Keep social preview artwork language-neutral and light-only (link previews ignore dark mode): warm <code>Background</code>, app icon, “Eesti Ilm” wordmark in Nunito, domain in <code>Accent</code>, and the dusk horizon bar along the bottom edge — no taglines requiring translation.</p>
-      <figure class="og-fig">
-        <div class="og-frame">
-          <div class="og" inert>
-            <img src="assets/icon/icon-Default.png" alt="">
-            <div><div class="wm-big">Eesti Ilm</div><div class="url">eestiilm.app</div></div>
-            <div class="horizon"></div>
+      <div class="panel">
+        <b>Open Graph share card (1200 × 630)</b>
+        <p class="small muted" style="margin-top:var(--sp-1)">Rationale: keeping social preview artwork language-neutral and light-only avoids translated image maintenance and handles link previews that ignore dark mode.</p>
+        <figure class="og-fig">
+          <div class="og-frame">
+            <div class="og" inert>
+              <img src="assets/icon/icon-Default.png" alt="">
+              <div><div class="wm-big">Eesti Ilm</div><div class="url">eestiilm.app</div></div>
+              <div class="horizon"></div>
+            </div>
           </div>
-        </div>
-        <figcaption>Illustrative OG card composition · 1200 × 630 · light only</figcaption>
-      </figure>
+          <figcaption>Illustrative OG card composition · 1200 × 630 · light only</figcaption>
+        </figure>
+      </div>
     </div>
 
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
       <defs>
         <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B2C5A"/><stop offset="1" stop-color="#F29E7A"/></linearGradient>
         <path id="cloud-path" d="M14.000 26.000 A10.0 10.0 0 0 1 13.943 6.000 A2.5 2.5 0 0 0 16.198 4.549 A13.0 13.0 0 0 1 40.448 6.252 A2.5 2.5 0 0 0 42.659 8.024 A9.0 9.0 0 0 1 42.000 26.000 Z"/>
+        <mask id="mono-sun-cutout">
+          <rect width="100" height="100" fill="#FFFFFF"/>
+          <use href="#cloud-path" fill="#000000" stroke="#000000" stroke-width="5.2" stroke-linejoin="round" transform="translate(12.56 41.72) scale(1.364)"/>
+        </mask>
         <symbol id="favicon" viewBox="0 0 100 100">
           <rect width="100" height="100" rx="22" fill="url(#dusk)"/>
           <circle cx="54.8" cy="38.2" r="21.12" fill="#FFD9A0"/>
           <use href="#cloud-path" fill="#FFFFFF" transform="translate(12.56 41.72) scale(1.364)"/>
+        </symbol>
+        <symbol id="mark-mono" viewBox="0 0 100 100">
+          <rect x="3" y="3" width="94" height="94" rx="21" fill="none" stroke="currentColor" stroke-width="5"/>
+          <circle cx="54.8" cy="38.2" r="21.12" fill="currentColor" mask="url(#mono-sun-cutout)"/>
+          <use href="#cloud-path" fill="currentColor" transform="translate(12.56 41.72) scale(1.364)"/>
         </symbol>
       </defs>
     </svg>
@@ -537,43 +730,45 @@ tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transfo
   <!-- 3 PALETTE -->
   <section id="palette">
     <h2><span class="num">3</span>Palette · Loojang</h2>
-    <p class="muted">Semantic color tokens shared across iOS, widgets, and the web, each with a light and dark value. Click any swatch to copy its hex value.</p>
-    <div class="swatches" id="swatches"></div>
+    <p class="muted">Every color has a named job and paired light/dark values, separated into a restrained 6-color core UI palette, domain weather semantics, and one brand mark gradient. Click any swatch to copy its hex value.</p>
+    <div id="swatches"></div>
 
-    <h3>Rules</h3>
+    <h3>Usage rules</h3>
     <ul class="small">
-      <li><b>Accent restraint:</b> use <code>Accent</code> sparingly for interactive affordances (links, buttons, selected states, focus outlines) — never for large background fills.</li>
-      <li><b>On-accent foreground:</b> text or icons placed on an <code>Accent</code> fill reuse <code>Card</code> (<code>#FFFFFF</code>) in light mode and <code>Background</code> (<code>#15121C</code>) in dark mode — no separate token is needed.</li>
-      <li><b>Temperature semantics:</b> values below 0° use <code>Cold</code>; 0° and above use <code>Warm</code>. Always keep the minus sign (<code>−</code>) so meaning never depends on color alone.</li>
-      <li><b>Non-text &amp; brand tokens:</b> <code>Sun</code>, <code>Cloud</code>, <code>Precipitation</code>, the pale icon sun (<code>#FFD9A0</code>), and the <code>Dusk gradient</code> are for symbols, icons, and hairline brand accents — never for UI text.</li>
+      <li><b>Accent restraint:</b> use <code>Accent</code> sparingly for interactive affordances (links, primary buttons, selected states, focus outlines) — never for large background fills — so one confident accent moment carries action hierarchy.</li>
+      <li><b>On-accent foreground:</b> text or icons on an <code>Accent</code> fill reuse <code>Card</code> (<code>#FFFFFF</code>) in light mode and <code>Background</code> (<code>#15121C</code>) in dark mode, avoiding extra tokens while guaranteeing ≥ 5.4 : 1 contrast.</li>
+      <li><b>Temperature semantics:</b> values below 0° use <code>Cold</code> and 0° and above use <code>Warm</code>, always paired with a true minus sign (<code>−</code>) so forecast meaning never depends on color alone.</li>
+      <li><b>Non-text &amp; brand tokens:</b> <code>Sun</code>, <code>Cloud</code>, <code>Precipitation</code>, the pale icon sun (<code>#FFD9A0</code>), and the <code>Dusk gradient</code> are reserved for symbols, icons, and hairline brand accents — never for UI body text.</li>
     </ul>
 
     <h3 id="palette-contrast">Contrast (WCAG 2.1, computed)</h3>
-    <p class="small muted">Every text pair passes WCAG AA (≥ 4.5 : 1) at normal text size in both light and dark modes — no element relies on the 3 : 1 large-text exception. Non-text UI graphics, focus rings, and weather symbol layers all pass ≥ 3 : 1 on both <code>Card</code> and <code>Background</code>.</p>
+    <p class="small muted">Every text pair passes WCAG AA (≥ 4.5 : 1) at normal text size in both light and dark modes without relying on the 3 : 1 large-text exception; non-text graphics, focus rings, and symbol layers all pass ≥ 3 : 1 on both <code>Card</code> and <code>Background</code>.</p>
     <div class="panel table-wrap" tabindex="0" role="region" aria-label="WCAG 2.1 color contrast table"><table id="contrast"></table></div>
   </section>
 
   <!-- 4 TYPOGRAPHY -->
   <section id="type">
     <h2><span class="num">4</span>Typography</h2>
-    <p class="muted">One voice across platforms: a warm rounded typeface for major titles and temperatures, paired with clean system sans for body text, lists, and metadata.</p>
+    <p class="muted">Strictly two type families per platform: a warm rounded display face that echoes the soft cloud-and-sun icon, paired with native system sans so prose, lists, and metadata read effortlessly.</p>
 
-    <h3>Shared principles (iOS &amp; Web)</h3>
+    <h3>Shared principles, licensing &amp; modular scale</h3>
     <div class="panel">
       <div class="type-specimen">
         <span class="t-rounded hero-num t-num"><span class="t-cold">−3°</span> <span class="t-sec">–</span> <span class="t-warm">4°</span></span>
         <span class="t-rounded diacritics">õ ä ö ü š ž · Õ Ä Ö Ü Š Ž</span>
       </div>
-      <ul class="small" style="margin-top:0.75rem">
-        <li><b>Rounded for display &amp; numbers:</b> echoes the soft solid geometry of the Loojang icon while keeping longer prose crisp and quiet in standard system sans.</li>
-        <li><b>Tabular numerals (<code>tabular-nums</code> / <code>monospacedDigit</code>):</b> required on every temperature and numeric reading so aligned columns stay steady and live updates never jitter.</li>
-        <li><b>True minus sign (<code>−</code>, U+2212) and en dash (<code>–</code>, U+2013):</b> always render the minus sign on below-zero values. In ranges spanning zero, color each bound (<code>Cold</code> / <code>Warm</code>) and render the en dash in <code>Secondary text</code>.</li>
+      <ul class="small" style="margin-top:var(--sp-3)">
+        <li><b>Two-family pairing rationale:</b> rounded display headings and temperatures deliver Loojang's warm character, while standard system sans maximizes legibility and native feel across multi-line text.</li>
+        <li><b>Clear licensing:</b> iOS uses built-in Apple system fonts (<code>SF Pro Rounded</code> + <code>SF Pro</code>, zero bundled files); web uses self-hosted <b>Nunito ExtraBold (800)</b> licensed under the free <b>SIL Open Font License 1.1</b> (<code>assets/website/Nunito-OFL.txt</code>) paired with the native system sans stack.</li>
+        <li><b>Modular scale &amp; rhythm:</b> web typography steps along an approximate <b>1.25 (Major Third)</b> progression from a <code>1 rem</code> (16 px) body base — tightening line height on large display headings (<code>1.05–1.25</code>) while giving body prose open vertical rhythm (<code>1.5–1.6</code>) and capping measure at 60–75 characters.</li>
+        <li><b>Tabular numerals (<code>tabular-nums</code> / <code>monospacedDigit</code>):</b> required on every temperature, metric, and table number so columns align vertically and live updates never jitter.</li>
+        <li><b>True minus sign (<code>−</code>, U+2212) and en dash (<code>–</code>, U+2013):</b> always render the minus sign on below-zero values; in ranges spanning zero, color each bound (<code>Cold</code> / <code>Warm</code>) and render the en dash in <code>Secondary text</code>.</li>
         <li><b>Estonian glyph coverage:</b> any font used in the product must natively support <code>õ ä ö ü š ž</code> with balanced diacritics.</li>
       </ul>
     </div>
 
     <h3>iOS &amp; widgets · SF Pro Rounded + SF Pro</h3>
-    <p class="small muted">Built exclusively on Apple's built-in Dynamic Type text styles (<code>UIFontMetrics</code>) with zero bundled font files. Roles below are generic building blocks — map them to whichever screens or widgets you build.</p>
+    <p class="small muted">Built exclusively on Apple's Dynamic Type text styles (<code>UIFontMetrics</code>) so user accessibility preferences work automatically with zero bundled font weight. Roles below are generic building blocks — map them to whichever screens or widgets you build.</p>
 
     <div class="grid-2">
       <div class="token-stage l">
@@ -595,7 +790,7 @@ tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transfo
         </div>
       </div>
     </div>
-    <p class="small muted" style="margin-top:0.5rem">Specimens above illustrate font pairing and color roles only — not a screen or card layout.</p>
+    <p class="small muted" style="margin-top:var(--sp-2)">Specimens above illustrate font pairing and color roles only — not a screen or card layout.</p>
 
     <div class="panel table-wrap" tabindex="0" role="region" aria-label="Generic iOS typographic roles">
       <table>
@@ -603,7 +798,7 @@ tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transfo
           <tr>
             <th scope="col">Typographic role</th>
             <th scope="col">iOS text style</th>
-            <th scope="col">Default (L)</th>
+            <th scope="col" class="num-col">Default (L)</th>
             <th scope="col">Font &amp; weight</th>
             <th scope="col">Color token</th>
             <th scope="col">Sample</th>
@@ -613,7 +808,7 @@ tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transfo
           <tr>
             <th scope="row">Display / Screen title</th>
             <td><code>largeTitle</code></td>
-            <td class="nowrap">34 pt</td>
+            <td class="num-col">34 pt</td>
             <td>SF Pro Rounded · Bold</td>
             <td>Text</td>
             <td><span class="spec-sample t-rounded t-text" style="font-size:1.35rem;font-weight:700">Display</span></td>
@@ -621,7 +816,7 @@ tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transfo
           <tr>
             <th scope="row">Primary heading</th>
             <td><code>title2</code></td>
-            <td class="nowrap">22 pt</td>
+            <td class="num-col">22 pt</td>
             <td>SF Pro Rounded · Semibold</td>
             <td>Text</td>
             <td><span class="spec-sample t-rounded t-text" style="font-size:1.15rem;font-weight:600">Heading</span></td>
@@ -629,7 +824,7 @@ tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transfo
           <tr>
             <th scope="row">Prominent numeric / Temp</th>
             <td><code>title2</code></td>
-            <td class="nowrap">22 pt</td>
+            <td class="num-col">22 pt</td>
             <td>SF Pro Rounded · Semibold · tabular</td>
             <td>Cold / Warm</td>
             <td><span class="spec-sample t-rounded t-num" style="font-size:1.15rem;font-weight:600"><span class="t-cold">−3°</span> <span class="t-sec">–</span> <span class="t-warm">4°</span></span></td>
@@ -637,7 +832,7 @@ tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transfo
           <tr>
             <th scope="row">Section heading / Emphasis</th>
             <td><code>headline</code></td>
-            <td class="nowrap">17 pt</td>
+            <td class="num-col">17 pt</td>
             <td>SF Pro · Semibold</td>
             <td>Text or Secondary text</td>
             <td><span class="spec-sample t-sans t-sec" style="font-size:0.95rem;font-weight:600">Section header</span></td>
@@ -645,7 +840,7 @@ tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transfo
           <tr>
             <th scope="row">Body / Prose</th>
             <td><code>body</code></td>
-            <td class="nowrap">17 pt</td>
+            <td class="num-col">17 pt</td>
             <td>SF Pro · Regular</td>
             <td>Text (values: Secondary)</td>
             <td><span class="spec-sample t-sans t-text" style="font-size:0.95rem;font-weight:400">Clear body copy</span></td>
@@ -653,7 +848,7 @@ tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transfo
           <tr>
             <th scope="row">Compact numeric / Temp</th>
             <td><code>callout</code> · <code>subheadline</code></td>
-            <td class="nowrap">15–16 pt</td>
+            <td class="num-col">15–16 pt</td>
             <td>SF Pro Rounded · Medium–Semibold · tabular</td>
             <td>Cold / Warm</td>
             <td><span class="spec-sample t-rounded t-num" style="font-size:0.92rem;font-weight:600"><span class="t-cold">−2°</span> &nbsp; <span class="t-warm">4°</span></span></td>
@@ -661,7 +856,7 @@ tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transfo
           <tr>
             <th scope="row">Supporting label / List item</th>
             <td><code>subheadline</code></td>
-            <td class="nowrap">15 pt</td>
+            <td class="num-col">15 pt</td>
             <td>SF Pro · Regular</td>
             <td>Text</td>
             <td><span class="spec-sample t-sans t-text" style="font-size:0.88rem;font-weight:400">Supporting label</span></td>
@@ -669,7 +864,7 @@ tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transfo
           <tr>
             <th scope="row">Caption / Metadata</th>
             <td><code>caption1</code> · <code>caption2</code></td>
-            <td class="nowrap">11–12 pt</td>
+            <td class="num-col">11–12 pt</td>
             <td>SF Pro · Regular–Medium</td>
             <td>Secondary text (links: Accent)</td>
             <td><span class="spec-sample t-sans t-sec" style="font-size:0.75rem;font-weight:500">Metadata · <span class="t-acc">Link</span></span></td>
@@ -677,33 +872,33 @@ tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transfo
         </tbody>
       </table>
     </div>
-    <p class="small muted" style="margin-top:0.5rem">Collapsed inline navigation bar titles stay in standard system SF Pro Semibold (<code>headline</code>) so compact bars feel native to iOS.</p>
+    <p class="small muted" style="margin-top:var(--sp-2)">Rationale: collapsed inline navigation bar titles stay in standard system SF Pro Semibold (<code>headline</code>) so compact bars feel native to iOS.</p>
 
     <h3>Dynamic Type scaling</h3>
-    <p class="small muted">In scrollable views, let text scale uncapped through <code>AX5</code> with zero fixed heights or forced truncation, stacking horizontal pairs vertically at accessibility sizes (<code>AX1+</code>). In fixed-size containers such as Home Screen widgets, cap scaling cleanly (typically around <code>XXXL</code>–<code>AX1</code> with minimum scale factor fallback) so values stay legible without clipping.</p>
+    <p class="small muted">In scrollable views, let text scale uncapped through <code>AX5</code> with zero fixed heights or forced truncation, stacking horizontal pairs vertically at accessibility sizes (<code>AX1+</code>). In fixed-size containers such as Home Screen widgets, cap scaling cleanly (around <code>XXXL</code>–<code>AX1</code> with minimum scale factor fallback) so values stay legible without clipping.</p>
     <div class="panel table-wrap" tabindex="0" role="region" aria-label="Dynamic Type point sizes across categories">
       <table>
         <thead>
           <tr>
             <th scope="col">Text style</th>
-            <th scope="col">xSmall</th>
-            <th scope="col">Large (default)</th>
-            <th scope="col">XXXL</th>
-            <th scope="col">AX1</th>
-            <th scope="col">AX3</th>
-            <th scope="col">AX5</th>
+            <th scope="col" class="num-col">xSmall</th>
+            <th scope="col" class="num-col">Large (L)</th>
+            <th scope="col" class="num-col">XXXL</th>
+            <th scope="col" class="num-col">AX1</th>
+            <th scope="col" class="num-col">AX3</th>
+            <th scope="col" class="num-col">AX5</th>
             <th scope="col">Scaling guidance</th>
           </tr>
         </thead>
         <tbody>
-          <tr><th scope="row"><code>largeTitle</code></th><td>31</td><td><b>34</b></td><td>40</td><td>44</td><td>52</td><td>60</td><td>Uncapped; collapses into inline bar on scroll</td></tr>
-          <tr><th scope="row"><code>title2</code></th><td>19</td><td><b>22</b></td><td>28</td><td>34</td><td>44</td><td>56</td><td>Flexible views: uncapped, stack adjacent readings at AX1+. Fixed tiles: bound at AX1</td></tr>
-          <tr><th scope="row"><code>headline</code></th><td>14</td><td><b>17</b></td><td>23</td><td>28</td><td>40</td><td>53</td><td>Uncapped; wrap freely across lines</td></tr>
-          <tr><th scope="row"><code>body</code></th><td>14</td><td><b>17</b></td><td>23</td><td>28</td><td>40</td><td>53</td><td>Uncapped; stack key/value rows vertically at AX1+</td></tr>
-          <tr><th scope="row"><code>callout</code></th><td>13</td><td><b>16</b></td><td>22</td><td>26</td><td>38</td><td>51</td><td>Flexible views: uncapped. Fixed tiles: bound at XXXL with scale fallback</td></tr>
-          <tr><th scope="row"><code>subheadline</code></th><td>12</td><td><b>15</b></td><td>21</td><td>25</td><td>36</td><td>49</td><td>Uncapped; lift icon column caps and stack trailing values at AX1+–AX3+</td></tr>
-          <tr><th scope="row"><code>caption1</code></th><td>11</td><td><b>12</b></td><td>18</td><td>22</td><td>32</td><td>43</td><td>Flexible views: uncapped. Fixed tiles: bound at XXXL</td></tr>
-          <tr><th scope="row"><code>caption2</code></th><td>11</td><td><b>11</b></td><td>17</td><td>20</td><td>29</td><td>40</td><td>Fixed tiles: bound at XXXL with multi-line wrap or scale fallback</td></tr>
+          <tr><th scope="row"><code>largeTitle</code></th><td class="num-col">31</td><td class="num-col"><b>34</b></td><td class="num-col">40</td><td class="num-col">44</td><td class="num-col">52</td><td class="num-col">60</td><td>Uncapped; collapses into inline bar on scroll</td></tr>
+          <tr><th scope="row"><code>title2</code></th><td class="num-col">19</td><td class="num-col"><b>22</b></td><td class="num-col">28</td><td class="num-col">34</td><td class="num-col">44</td><td class="num-col">56</td><td>Flexible views: uncapped, stack adjacent readings at AX1+. Fixed tiles: bound at AX1</td></tr>
+          <tr><th scope="row"><code>headline</code></th><td class="num-col">14</td><td class="num-col"><b>17</b></td><td class="num-col">23</td><td class="num-col">28</td><td class="num-col">40</td><td class="num-col">53</td><td>Uncapped; wrap freely across lines</td></tr>
+          <tr><th scope="row"><code>body</code></th><td class="num-col">14</td><td class="num-col"><b>17</b></td><td class="num-col">23</td><td class="num-col">28</td><td class="num-col">40</td><td class="num-col">53</td><td>Uncapped; stack key/value rows vertically at AX1+</td></tr>
+          <tr><th scope="row"><code>callout</code></th><td class="num-col">13</td><td class="num-col"><b>16</b></td><td class="num-col">22</td><td class="num-col">26</td><td class="num-col">38</td><td class="num-col">51</td><td>Flexible views: uncapped. Fixed tiles: bound at XXXL with scale fallback</td></tr>
+          <tr><th scope="row"><code>subheadline</code></th><td class="num-col">12</td><td class="num-col"><b>15</b></td><td class="num-col">21</td><td class="num-col">25</td><td class="num-col">36</td><td class="num-col">49</td><td>Uncapped; lift icon column caps and stack trailing values at AX1+–AX3+</td></tr>
+          <tr><th scope="row"><code>caption1</code></th><td class="num-col">11</td><td class="num-col"><b>12</b></td><td class="num-col">18</td><td class="num-col">22</td><td class="num-col">32</td><td class="num-col">43</td><td>Flexible views: uncapped. Fixed tiles: bound at XXXL</td></tr>
+          <tr><th scope="row"><code>caption2</code></th><td class="num-col">11</td><td class="num-col"><b>11</b></td><td class="num-col">17</td><td class="num-col">20</td><td class="num-col">29</td><td class="num-col">40</td><td>Fixed tiles: bound at XXXL with multi-line wrap or scale fallback</td></tr>
         </tbody>
       </table>
     </div>
@@ -714,23 +909,23 @@ tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transfo
         <span class="nunito" style="font-size:clamp(2rem, 1.3rem + 3vw, 3.5rem);line-height:1.05;letter-spacing:-0.02em">Eesti Ilm</span>
         <span class="nunito t-num" style="font-size:clamp(1.25rem, 1rem + 1vw, 1.75rem);color:var(--muted)">õ ä ö ü š ž · −3° – 4°</span>
       </div>
-      <p class="small muted" style="margin-top:0.625rem">Web display headings and the “Eesti Ilm” wordmark use self-hosted <b>Nunito ExtraBold (800)</b> (<code>assets/website/nunito-800.woff2</code>, Latin + Latin Extended). Body copy uses the native system sans stack: <code>system-ui, -apple-system, "Segoe UI", Roboto, sans-serif</code>.</p>
-      <div class="table-wrap" tabindex="0" role="region" aria-label="Generic web typography scale" style="margin-top:0.75rem">
+      <p class="small muted" style="margin-top:var(--sp-3)">Web display headings and the “Eesti Ilm” wordmark use self-hosted <b>Nunito ExtraBold (800)</b> (<code>assets/website/nunito-800.woff2</code>, Latin + Latin Extended, SIL OFL 1.1 in <code>assets/website/Nunito-OFL.txt</code>). Body copy uses the native system sans stack: <code>system-ui, -apple-system, "Segoe UI", Roboto, sans-serif</code>.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Generic web typography scale" style="margin-top:var(--sp-3)">
         <table>
-          <thead><tr><th scope="col">Web role</th><th scope="col">Fluid size range</th><th scope="col">Line height</th><th scope="col">Font</th></tr></thead>
+          <thead><tr><th scope="col">Web role</th><th scope="col" class="num-col">Fluid size range</th><th scope="col" class="num-col">Scale (~1.25×)</th><th scope="col" class="num-col">Line height</th><th scope="col">Font &amp; tracking</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Hero display</th><td class="nowrap"><code>2.4–4 rem</code></td><td>1.05</td><td>Nunito 800</td></tr>
-            <tr><th scope="row">Page title</th><td class="nowrap"><code>2.25–3 rem</code></td><td>1.1</td><td>Nunito 800</td></tr>
-            <tr><th scope="row">Section heading</th><td class="nowrap"><code>1.4–1.75 rem</code></td><td>1.2</td><td>Nunito 800</td></tr>
-            <tr><th scope="row">Card / Subheading</th><td class="nowrap"><code>1.15–1.3 rem</code></td><td>1.25</td><td>Nunito 800</td></tr>
-            <tr><th scope="row">Body prose</th><td class="nowrap"><code>1–1.0625 rem</code></td><td>1.5–1.6</td><td>System sans (cap long prose ~60–75 ch)</td></tr>
-            <tr><th scope="row">Caption / Metadata</th><td class="nowrap"><code>0.8125–0.9375 rem</code></td><td>1.4</td><td>System sans</td></tr>
+            <tr><th scope="row">Hero display</th><td class="num-col"><code>2.5–4 rem</code></td><td class="num-col">2.5–4.0×</td><td class="num-col">1.05</td><td>Nunito 800 · −0.02 em</td></tr>
+            <tr><th scope="row">Page title</th><td class="num-col"><code>2.0–3.0 rem</code></td><td class="num-col">2.0–3.0×</td><td class="num-col">1.10</td><td>Nunito 800 · −0.02 em</td></tr>
+            <tr><th scope="row">Section heading</th><td class="num-col"><code>1.5–1.875 rem</code></td><td class="num-col">1.56×</td><td class="num-col">1.15–1.20</td><td>Nunito 800 · −0.01 em</td></tr>
+            <tr><th scope="row">Card / Subheading</th><td class="num-col"><code>1.125–1.25 rem</code></td><td class="num-col">1.25×</td><td class="num-col">1.25–1.30</td><td>Nunito 800 · normal</td></tr>
+            <tr><th scope="row">Body prose</th><td class="num-col"><code>1.0–1.0625 rem</code></td><td class="num-col">1.00×</td><td class="num-col">1.50–1.60</td><td>System sans (cap long prose 60–75 ch)</td></tr>
+            <tr><th scope="row">Caption / Metadata</th><td class="num-col"><code>0.75–0.875 rem</code></td><td class="num-col">0.80×</td><td class="num-col">1.40</td><td>System sans (never below 12 px)</td></tr>
           </tbody>
         </table>
       </div>
-      <ul class="small" style="margin-top:0.75rem">
-        <li><b>Always self-host Nunito:</b> never load from Google Fonts or third-party CDNs so web pages introduce no external font tracking.</li>
-        <li><b>Why Nunito on the web:</b> <code>ui-rounded</code> only renders in Safari, whereas self-hosted Nunito 800 gives consistent rounded headings across Chrome, Firefox, and Safari.</li>
+      <ul class="small" style="margin-top:var(--sp-3)">
+        <li><b>Always self-host Nunito:</b> loading from local assets avoids third-party font tracking and guarantees offline availability.</li>
+        <li><b>Why Nunito on the web:</b> <code>ui-rounded</code> only renders in Safari, whereas self-hosted Nunito 800 delivers consistent rounded headings across Chrome, Firefox, and Safari.</li>
         <li><b>Respect user zoom:</b> express web font sizes in <code>rem</code> (or fluid <code>clamp()</code> with <code>rem</code> bounds) and unitless line heights; never set fixed heights on text containers.</li>
       </ul>
     </div>
@@ -739,10 +934,10 @@ tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transfo
   <!-- 5 WEATHER SYMBOLS -->
   <section id="symbols">
     <h2><span class="num">5</span>Weather symbols</h2>
-    <p class="muted">Filled SF Symbols in palette mode, colored strictly from the Loojang palette so weather conditions read consistently across every surface.</p>
+    <p class="muted">Filled SF Symbols in palette mode, colored strictly from the Loojang palette so weather conditions read consistently across every surface without introducing extraneous hues.</p>
 
     <h3>Rendering mode</h3>
-    <p class="small muted">Filled silhouettes match the soft solid shapes of the app icon. Palette rendering applies Loojang tokens cleanly without Apple's bright blue-and-yellow multicolor style.</p>
+    <p class="small muted">Rationale: filled silhouettes mirror the soft solid geometry of the app icon, while palette mode applies Loojang tokens without Apple's bright blue-and-yellow multicolor style.</p>
     <div class="sym-modes">
       <figure>
         <div class="sym-strip">
@@ -775,7 +970,7 @@ tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transfo
     </div>
 
     <h3>Layer colors</h3>
-    <p class="small muted">Every symbol layer maps to an existing Loojang token — no separate icon colors are introduced. All five layer tokens pass WCAG 3 : 1 non-text contrast on both <code>Card</code> and <code>Background</code> (see <a href="#palette-contrast">Contrast</a>).</p>
+    <p class="small muted">Rationale: mapping every symbol layer to an existing Loojang token keeps the entire product visually cohesive while guaranteeing ≥ 3 : 1 non-text contrast on both <code>Card</code> and <code>Background</code> (see <a href="#palette-contrast">Contrast</a>).</p>
     <div class="panel table-wrap" tabindex="0" role="region" aria-label="Weather symbol semantic layer colors">
       <table>
         <thead><tr><th scope="col">Semantic layer</th><th scope="col">Loojang token</th><th scope="col">Light</th><th scope="col">Dark</th><th scope="col">Used for</th></tr></thead>
@@ -791,7 +986,7 @@ tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transfo
     <p class="note small"><b>SF Symbols layer grouping gotchas:</b> In <code>cloud.sleet.fill</code>, Layer 1 combines the cloud and snowflakes (<code>Cloud</code>) and Layer 2 holds raindrops (<code>Precipitation</code>). In <code>cloud.bolt.rain.fill</code>, Layer 1 combines the cloud and bolt (<code>Cloud</code>) and Layer 2 holds raindrops (<code>Precipitation</code>) — a third palette color is ignored. In <code>thermometer.snowflake</code>, layers map as <code>[Precipitation, Precipitation, Cloud]</code> (mercury, snowflake, shell).</p>
 
     <h3>Day and night</h3>
-    <p class="small muted">Clear and partly cloudy conditions swap between sun and moon symbols depending on day vs. night. Overcast, precipitation, fog, and thunder remain unchanged day and night.</p>
+    <p class="small muted">Rationale: swapping sun and moon glyphs exclusively for clear and partly cloudy skies signals time of day without adding visual noise to overcast, precipitation, fog, or thunder icons.</p>
     <div class="sym-dn">
       <div class="sym-dn-card">
         <b>Clear sky</b> <span class="small muted">· Clear, Sunny</span>
@@ -834,7 +1029,7 @@ tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transfo
         </div>
       </div>
     </div>
-    <p class="small muted" style="margin-top:0.625rem">Use <code>moon.stars.fill</code> rather than plain <code>moon.fill</code>: on iOS a lone crescent reads as Focus or Dark Mode, whereas moon and stars immediately read as a clear night sky.</p>
+    <p class="small muted" style="margin-top:var(--sp-3)">Rationale: <code>moon.stars.fill</code> immediately reads as a clear night sky, whereas a lone <code>moon.fill</code> crescent reads as Focus or Dark Mode on iOS.</p>
 
     <h3>Full symbol set</h3>
     <p class="small muted">The 16 SF Symbols covering all 33 forecast phenomena from <code>ilmateenistus.ee</code> plus unknown fallback, shown on Light Card (<code>#FFFFFF</code>) and Dark Card (<code>#201B29</code>).</p>
@@ -860,7 +1055,7 @@ tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transfo
     </div>
 
     <h3>Tinted &amp; clear surfaces</h3>
-    <p class="small muted">When iOS renders widgets in tinted or clear modes, custom palette hues are stripped. Keeping palette mode can collapse adjacent layers of similar luminance into one flat shape. Switching to hierarchical mode restores automatic two-tone opacity depth (100% cloud, ~50% sun, moon, precipitation, or bolt) while filled silhouettes stay solid over photographic wallpapers.</p>
+    <p class="small muted">Rationale: when iOS strips custom palette hues in tinted or clear widgets, switching to hierarchical mode restores automatic two-tone opacity depth (100% cloud, ~50% sun, moon, precipitation, or bolt) so overlapping layers stay distinct over wallpapers.</p>
     <div class="sym-widgets">
       <figure>
         <div class="w-stage td"><div class="w-glass"><img src="assets/symbols/widget-tinted-dark.png" alt="Six weather symbols in hierarchical coral tint on a tinted dark surface"></div></div>
@@ -888,13 +1083,14 @@ tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transfo
     <p class="muted">Page- and screen-agnostic building blocks shared across app and web. Combine them to fit each product's native patterns rather than copying a fixed template.</p>
 
     <h3>Surface direction · “Quiet paper”</h3>
+    <p class="small muted">Rationale: warm neutral surfaces with hairline borders keep chrome quiet so temperatures, weather symbols, and primary actions draw focus naturally.</p>
     <div class="grid-2">
       <div class="panel">
-        <b>Warm canvas, crisp cards</b>
+        <b>Warm canvas, crisp cards (border OR shadow — never both)</b>
         <ul class="small">
-          <li>Use <code>Background</code> as the primary canvas and <code>Card</code> for elevated content groups, separated by 1 px <code>Separator</code> hairlines rather than heavy drop shadows.</li>
-          <li>Avoid large decorative gradient fills behind content — keep the surface calm so temperatures and weather symbols carry the color.</li>
-          <li>Favor soft, generous corner radii that echo the app icon (cards ~16–22 px, buttons and controls ~12 px, pills fully rounded).</li>
+          <li>Use <code>Background</code> as the primary canvas and <code>Card</code> for elevated content groups, separated by a crisp <b>1 px <code>Separator</code> border with zero drop shadow</b> — choose border OR shadow, never both.</li>
+          <li>Reserve elevation shadows strictly for transient overlays (toasts, popovers, sheets) that float above page content.</li>
+          <li>Favor soft, generous corner radii that echo the app icon (cards 16–20 px, buttons and controls 12 px, pills fully rounded).</li>
         </ul>
       </div>
       <div class="panel">
@@ -902,32 +1098,81 @@ tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transfo
         <span class="horizon-sw" role="img" aria-label="Dusk horizon gradient bar from plum #3B2C5A to coral #F29E7A"></span>
         <ul class="small">
           <li>A thin <b>4 px horizontal gradient</b> (<code>#3B2C5A → #F29E7A</code>, identical in light and dark) may be used sparingly as a structural brand divider.</li>
-          <li>It is the only gradient used inside UI layouts.</li>
+          <li>It is the only gradient used inside UI layouts — never place decorative gradients behind body copy or cards.</li>
         </ul>
       </div>
     </div>
 
-    <h3>Interactive primitives</h3>
-    <p class="small muted">Illustrative token combinations in light and dark. On iOS, prefer native system controls styled with Loojang tokens; on the web, apply these states directly with semantic HTML.</p>
+    <h3>Spacing system · 8 px grid</h3>
+    <p class="small muted">Rationale: anchoring spacing to an 8 px grid (with a 4 px micro step) creates predictable visual rhythm — tighter gaps group related items while wider gaps let primary content and sections breathe.</p>
+    <div class="panel table-wrap" tabindex="0" role="region" aria-label="8 pixel spacing scale">
+      <table id="spacing-table"></table>
+    </div>
+
+    <h3>Button hierarchy &amp; interactive states</h3>
+    <p class="small muted">Illustrative token combinations in light and dark — non-normative primitives only. Use verb-first labels, limit sections to one primary action, and style every interactive state distinctly (default, hover, focus, active, disabled).</p>
     <div class="grid-2">
       <div class="token-stage l" inert id="prim-l"></div>
       <div class="token-stage d" inert id="prim-d"></div>
     </div>
-    <ul class="small" style="margin-top:0.75rem">
-      <li><b>Inline links:</b> <code>Accent</code> text with a 1 px underline (2 px on hover). Navigation and muted utility links may use <code>Text</code> without an underline until hover, highlighting the active destination in <code>Accent</code> + semibold.</li>
-      <li><b>Primary action button:</b> <code>Accent</code> fill with <code>On-accent</code> label, 12 px radius, minimum 44–48 px tap/click height (let content expand height when text scales).</li>
-      <li><b>Segmented / pill selection:</b> <code>Card</code> container with 1 px <code>Separator</code> border; active option fills in <code>Text</code> with <code>Background</code> label.</li>
-      <li><b>Focus indicator:</b> 2 px solid <code>Accent</code> outline with 3 px offset (passes ≥ 3 : 1 on both light and dark surfaces).</li>
-      <li><b>Small feature icons:</b> <code>Accent</code> glyph inside a rounded container using <code>Card</code> when sitting on <code>Background</code>, or <code>Background</code> when nested inside a <code>Card</code>.</li>
+    <ul class="small" style="margin-top:var(--sp-4)">
+      <li><b>Button hierarchy:</b> one <b>Primary</b> button (<code>Accent</code> fill + <code>On-accent</code> label) per section; pair with <b>Secondary</b> (<code>Card</code> surface + 3 : 1 border + <code>Text</code>) or <b>Tertiary</b> (text-only <code>Accent</code>) so actions never compete at equal weight.</li>
+      <li><b>Complete state coverage:</b> every control must visually distinguish <b>default</b>, <b>hover</b> (tonal shift or underline thickening), <b>focus</b> (2 px solid <code>Accent</code> outline, 3 px offset), <b>active</b> (deeper tone + subtle press scale), and <b>disabled</b> (muted chip fill + dashed border + readable <code>Secondary text</code> passing ≥ 5.6 : 1).</li>
+      <li><b>Inline links:</b> <code>Accent</code> text with a 1 px underline (2 px on hover) and descriptive destination labels.</li>
+      <li><b>Segmented / pill selection:</b> <code>Card</code> container with crisp border; active option fills in <code>Text</code> with <code>Background</code> label.</li>
+      <li><b>Small feature icons:</b> <code>Accent</code> glyph inside a 44 × 44 px rounded container using <code>Card</code> on <code>Background</code>, or <code>Background</code> when nested inside a <code>Card</code>.</li>
+    </ul>
+
+    <h3>States, feedback &amp; alignment</h3>
+    <p class="small muted">Screen-agnostic behavioral defaults so edge cases feel calm, predictable, and informative across every platform.</p>
+    <div class="state-grid">
+      <div class="state-card">
+        <b>Empty states</b>
+        <p>Pair a calm symbol or illustration with a helpful headline and a single primary verb-first action using positive framing — never a blank container.</p>
+      </div>
+      <div class="state-card">
+        <b>Loading states</b>
+        <p>Prefer layout-matching skeleton placeholders over generic spinners for predictable views; delay showing any loader by ~300 ms so fast loads never flicker.</p>
+      </div>
+      <div class="state-card">
+        <b>Alerts &amp; errors</b>
+        <p>Always combine semantic color with a clear icon (never color alone) and limit copy to ≤ 2 concise sentences stating what happened and the next step.</p>
+      </div>
+      <div class="state-card">
+        <b>Toasts</b>
+        <p>Use for brief, non-blocking confirmations: auto-dismiss after 4–6 s, allow manual dismissal, stack newest on top, and include Undo for destructive actions.</p>
+      </div>
+      <div class="state-card">
+        <b>Badges &amp; pills</b>
+        <p>Keep labels to 1–2 words in pill shape using the restrained Loojang palette (neutrals + 1 accent) — never assign arbitrary bright hues per tag.</p>
+      </div>
+      <div class="state-card">
+        <b>Row &amp; list alignment</b>
+        <p>Maintain consistent vertical lanes across repeated rows with fixed-width icon and action slots (even when empty) and right-aligned <code>tabular-nums</code> metrics.</p>
+      </div>
+    </div>
+
+    <h3>Anti-patterns to avoid</h3>
+    <p class="small muted">Concrete failure modes that erode trust and signal generic UI rather than Loojang craft.</p>
+    <ul class="anti-grid">
+      <li><strong><span class="dont">Avoid</span> Rainbow badges</strong>Every status styled in a different bright hue; stick to Loojang neutrals and purposeful semantic tokens.</li>
+      <li><strong><span class="dont">Avoid</span> Equal-weight buttons</strong>Two competing solid accent buttons side by side; enforce clear primary, secondary, and tertiary hierarchy.</li>
+      <li><strong><span class="dont">Avoid</span> Placeholder-only labels</strong>Disappearing hints hurt scannability and accessibility; keep persistent visible labels and use placeholders only for format examples.</li>
+      <li><strong><span class="dont">Avoid</span> Tiny text (&lt; 12 px)</strong>Keep web body copy at 16 px (minimum 14 px) and supporting metadata at ≥ 12 px; respect Dynamic Type on iOS.</li>
+      <li><strong><span class="dont">Avoid</span> Spinners for predictable layouts</strong>Prefer layout-matching skeletons over centered spinners whenever the incoming shape is known.</li>
+      <li><strong><span class="dont">Avoid</span> Generic purple-on-white AI gradients</strong>Use warm quiet-paper surfaces; confine the dusk gradient strictly to brand marks and 4 px hairlines.</li>
+      <li><strong><span class="dont">Avoid</span> “Click here” links</strong>Link text must clearly name its destination when read out of context by scanners or screen readers.</li>
+      <li><strong><span class="dont">Avoid</span> Border + shadow on cards</strong>Doubling up visual containers adds clutter; stick to crisp 1 px <code>Separator</code> borders on <code>Card</code>.</li>
+      <li><strong><span class="dont">Avoid</span> Unexplained disabled actions</strong>When a submit or action is disabled, explain concisely what input or condition is missing.</li>
     </ul>
 
     <h3>Accessibility floors</h3>
     <div class="panel">
       <ul class="small" style="margin-top:0">
-        <li><b>Color contrast:</b> ≥ 4.5 : 1 (WCAG AA) for all body and label text; ≥ 3 : 1 for icons, weather symbols, borders that convey state, and focus rings.</li>
-        <li><b>No color-only meaning:</b> always pair temperature color with the minus sign (<code>−</code>) and pair selected/error color states with shape, weight, or text cues.</li>
-        <li><b>Touch &amp; reflow:</b> minimum 44 × 44 pt/px interactive target; support 200% browser zoom / 320 px reflow on web and Dynamic Type through <code>AX5</code> on iOS without clipping.</li>
-        <li><b>System appearance:</b> follow the user's light/dark preference automatically on every platform.</li>
+        <li><b>Color contrast:</b> ≥ 4.5 : 1 (WCAG AA) for all body and label text; ≥ 3 : 1 for icons, weather symbols, control boundaries, borders that convey state, and focus rings.</li>
+        <li><b>No color-only meaning:</b> always pair temperature color with the minus sign (<code>−</code>) and pair selected, alert, or error states with icons, shape, weight, or text cues.</li>
+        <li><b>Touch &amp; reflow:</b> minimum 44 × 44 pt/px interactive target on touch devices; support 200% browser zoom / 320 px reflow on web and Dynamic Type through <code>AX5</code> on iOS without clipping.</li>
+        <li><b>System appearance &amp; motion:</b> honor the user's light/dark, reduced-motion, and forced-colors preferences automatically on every platform.</li>
       </ul>
     </div>
   </section>
@@ -948,35 +1193,62 @@ tbody th { color: var(--ink); font-weight: 600; font-size: inherit; text-transfo
         <li><code>assets/website/app-store-badge-{en,et}-{black,white}.svg</code> · Apple's official App Store badges</li>
         <li><code>assets/symbols/*.png</code> · SF Symbol reference renders (light/dark cards, rendering modes, tinted/clear surfaces)</li>
       </ul>
-      <p class="small muted" style="margin:0.75rem 0 0">Reference renders generated with Xcode 27.2 Icon Composer (<code>ictool</code>) and macOS 27.2 SF Symbols.</p>
+      <p class="small muted" style="margin:var(--sp-3) 0 0">Reference renders generated with Xcode 27.2 Icon Composer (<code>ictool</code>) and macOS 27.2 SF Symbols.</p>
     </div>
   </section>
 </main>
-<div class="toast" id="toast" role="status" aria-live="polite">Copied</div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg">Copied</span><button class="toast-close" id="toastClose" type="button" aria-label="Dismiss notification">×</button></div>
 
 <script>
 const $ = id => document.getElementById(id);
 
-const COLORS = [
-  ['Accent', 'Interactive states, buttons, links', '#B0452C', '#F2936F'],
-  ['Background', 'Primary canvas behind content', '#FAF5F1', '#15121C'],
-  ['Card', 'Elevated cards and containers', '#FFFFFF', '#201B29'],
-  ['Text', 'Titles and body copy', '#1E1A2B', '#F4EEF3'],
-  ['Secondary text', 'Headers, captions, metadata', '#625A6E', '#ABA2B5'],
-  ['Separator', 'Hairlines and subtle borders', '#ECE4DD', '#2E2738'],
-  ['Cold', 'Temperatures below 0° & night moon', '#3D5A80', '#9DB6D8'],
-  ['Warm', 'Temperatures 0° and above', '#B0452C', '#F2936F'],
-  ['Sun', 'Sun & stars in weather symbols', '#C9762C', '#F7B26A'],
-  ['Cloud', 'Cloud & wind in weather symbols', '#8E8699', '#9A92A6'],
-  ['Precipitation', 'Rain, snow, sleet, fog symbols', '#3D5A80', '#9DB6D8'],
+const PALETTE_GROUPS = [
+  {
+    title: 'Core UI (6 tokens · 5 neutrals + 1 accent)',
+    rationale: 'A strict 6-color UI foundation keeps chrome quiet and timeless while one terracotta/coral accent carries interactive focus.',
+    tokens: [
+      ['Background', 'Primary canvas behind content', '#FAF5F1', '#15121C'],
+      ['Card', 'Elevated cards and containers', '#FFFFFF', '#201B29'],
+      ['Text', 'Titles and body copy', '#1E1A2B', '#F4EEF3'],
+      ['Secondary text', 'Headers, captions, metadata', '#625A6E', '#ABA2B5'],
+      ['Separator', 'Hairlines and subtle borders', '#ECE4DD', '#2E2738'],
+      ['Accent', 'Interactive states, buttons, links', '#B0452C', '#F2936F'],
+    ],
+  },
+  {
+    title: 'Weather semantics (5 tokens · temperature & symbol layers)',
+    rationale: 'Domain tokens separate forecast meaning from UI chrome; Warm reuses Accent and Precipitation reuses Cold to keep the overall color count disciplined.',
+    tokens: [
+      ['Cold', 'Temperatures below 0° & night moon', '#3D5A80', '#9DB6D8'],
+      ['Warm', 'Temperatures 0° and above', '#B0452C', '#F2936F'],
+      ['Sun', 'Sun & stars in weather symbols', '#C9762C', '#F7B26A'],
+      ['Cloud', 'Cloud, wind & control borders', '#8E8699', '#9A92A6'],
+      ['Precipitation', 'Rain, snow, sleet, fog symbols', '#3D5A80', '#9DB6D8'],
+    ],
+  },
 ];
+
+const COLORS = PALETTE_GROUPS.flatMap(g => g.tokens);
 const T = Object.fromEntries(COLORS.map(([n, , l, d]) => [n, { l, d }]));
 T['On-accent'] = { l: T.Card.l, d: T.Background.d };
+T['Disabled chip'] = { l: '#F3ECE6', d: '#2A2433' };
 
-$('swatches').innerHTML = COLORS.map(([n, u, l, d]) =>
-  `<div class="swc" data-hex="${l}"><div class="chips"><button type="button" data-hex="${l}" style="background:${l}" title="Light ${l}" aria-label="Copy ${n} light ${l}"></button><button type="button" data-hex="${d}" style="background:${d}" title="Dark ${d}" aria-label="Copy ${n} dark ${d}"></button></div><div class="meta"><b>${n}</b>${u}<br><code>${l}</code> · <code>${d}</code></div></div>`
-).join('')
-  + `<div class="swc" data-hex="#3B2C5A"><div class="chips"><button type="button" data-hex="#3B2C5A" style="background:linear-gradient(180deg,#3B2C5A,#F29E7A)" title="Dusk gradient #3B2C5A → #F29E7A" aria-label="Copy Dusk gradient top color #3B2C5A"></button></div><div class="meta"><b>Dusk gradient</b>Icon, brand &amp; hairline<br><code>#3B2C5A</code> → <code>#F29E7A</code></div></div>`;
+const renderSwatch = ([n, u, l, d]) =>
+  `<div class="swc" data-hex="${l}"><div class="chips"><button type="button" data-hex="${l}" style="background:${l}" title="Light ${l}" aria-label="Copy ${n} light ${l}"></button><button type="button" data-hex="${d}" style="background:${d}" title="Dark ${d}" aria-label="Copy ${n} dark ${d}"></button></div><div class="meta"><b>${n}</b>${u}<br><code>${l}</code> · <code>${d}</code></div></div>`;
+
+$('swatches').innerHTML = PALETTE_GROUPS.map(g => `
+  <div class="swatch-group">
+    <div class="swatch-group-head"><h3>${g.title}</h3></div>
+    <p class="small muted" style="margin-bottom:var(--sp-3)">${g.rationale}</p>
+    <div class="swatches">${g.tokens.map(renderSwatch).join('')}</div>
+  </div>`).join('') + `
+  <div class="swatch-group">
+    <div class="swatch-group-head"><h3>Brand mark gradient (1 token)</h3></div>
+    <p class="small muted" style="margin-bottom:var(--sp-3)">Reserved exclusively for the app icon, favicon, OG share horizon, and optional 4 px structural hairlines — never for UI text or card backgrounds.</p>
+    <div class="swatches">
+      <div class="swc" data-hex="#3B2C5A"><div class="chips"><button type="button" data-hex="#3B2C5A" style="background:linear-gradient(180deg,#3B2C5A,#F29E7A)" title="Dusk gradient #3B2C5A → #F29E7A" aria-label="Copy Dusk gradient top color #3B2C5A"></button></div><div class="meta"><b>Dusk gradient</b>Icon, brand &amp; 4 px hairline<br><code>#3B2C5A</code> → <code>#F29E7A</code></div></div>
+    </div>
+  </div>`;
 
 function lum(h) {
   const v = [1, 3, 5].map(i => {
@@ -990,12 +1262,12 @@ function ratio(a, b) {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 }
 function level(r, nonText) {
-  if (nonText) return r >= 3 ? ['aa', 'Pass (3 : 1)'] : ['fail', 'Fail'];
+  if (nonText) return r >= 3 ? ['aa', 'Pass'] : ['fail', 'Fail'];
   return r >= 7 ? ['aaa', 'AAA'] : r >= 4.5 ? ['aa', 'AA'] : r >= 3 ? ['large', 'Large only'] : ['fail', 'Fail'];
 }
 const cell = (f, b, mode, nt) => {
   const fg = T[f][mode], bg = T[b][mode], r = ratio(fg, bg), [cls, lab] = level(r, nt);
-  return `<td><span class="pair" style="background:${bg};color:${fg}">Aa</span></td><td class="nowrap"><b>${r.toFixed(2)}</b> <span class="lvl ${cls}">${lab}</span></td>`;
+  return `<td><span class="pair" style="background:${bg};color:${fg}">Aa</span></td><td class="num-col"><b>${r.toFixed(2)} : 1</b><span class="lvl ${cls}">${lab}</span></td>`;
 };
 
 const CONTRAST_GROUPS = [
@@ -1004,6 +1276,7 @@ const CONTRAST_GROUPS = [
     ['Text on Card', 'Text', 'Card'],
     ['Secondary text on Background', 'Secondary text', 'Background'],
     ['Secondary text on Card', 'Secondary text', 'Card'],
+    ['Secondary text on Disabled chip (readable disabled)', 'Secondary text', 'Disabled chip'],
     ['Accent on Background (links, active nav)', 'Accent', 'Background'],
     ['Accent on Card (links in cards)', 'Accent', 'Card'],
     ['On-accent on Accent (primary buttons)', 'On-accent', 'Accent'],
@@ -1013,18 +1286,18 @@ const CONTRAST_GROUPS = [
     ['Warm on Background (≥ 0°)', 'Warm', 'Background'],
     ['Warm on Card (≥ 0°)', 'Warm', 'Card'],
   ]],
-  ['Non-text graphics, focus & weather symbols (3 : 1 target)', [
+  ['Non-text graphics, control borders, focus & weather symbols (3 : 1 target)', [
     ['Accent on Background (focus ring, icons)', 'Accent', 'Background', true],
     ['Accent on Card (icons, lightning bolt)', 'Accent', 'Card', true],
-    ['Cloud on Card', 'Cloud', 'Card', true],
-    ['Cloud on Background', 'Cloud', 'Background', true],
+    ['Cloud on Card (symbols, secondary borders)', 'Cloud', 'Card', true],
+    ['Cloud on Background (symbols, control borders)', 'Cloud', 'Background', true],
     ['Sun on Card', 'Sun', 'Card', true],
     ['Sun on Background', 'Sun', 'Background', true],
     ['Precipitation / Moon on Card', 'Precipitation', 'Card', true],
     ['Precipitation / Moon on Background', 'Precipitation', 'Background', true],
   ]],
 ];
-$('contrast').innerHTML = `<thead><tr><th scope="col">Token pair</th><th scope="col" colspan="2">Light</th><th scope="col" colspan="2">Dark</th></tr></thead><tbody>${
+$('contrast').innerHTML = `<thead><tr><th scope="col">Token pair</th><th scope="col">Light</th><th scope="col" class="num-col">Ratio</th><th scope="col">Dark</th><th scope="col" class="num-col">Ratio</th></tr></thead><tbody>${
   CONTRAST_GROUPS.map(([heading, rows]) =>
     `<tr class="group-row"><td colspan="5">${heading}</td></tr>` +
     rows.map(([n, f, b, nt]) => `<tr><th scope="row">${n}</th>${cell(f, b, 'l', nt)}${cell(f, b, 'd', nt)}</tr>`).join('')
@@ -1079,43 +1352,84 @@ $('sym-map').innerHTML = `<thead><tr><th scope="col">Phenomena (en · et)</th><t
   <td class="small">${layers}</td>
 </tr>`).join('')}</tbody>`;
 
+// 8 px spacing scale
+const SPACING = [
+  ['Micro', 4, '0.25 rem', 'Grouping · Icon-to-label pairing, tight metadata stacks'],
+  ['Tight', 8, '0.50 rem', 'Grouping · Related controls, chip and pill gaps, list item spacing'],
+  ['Compact', 12, '0.75 rem', 'Control · Button rhythm, compact card inset, tight grid gutters'],
+  ['Base', 16, '1.00 rem', 'Default · Standard card padding, grid gutters, paragraph spacing'],
+  ['Relaxed', 24, '1.50 rem', 'Separation · Generous card padding, subsection spacing'],
+  ['Block', 32, '2.00 rem', 'Breathing room · Major content groups and heading offsets'],
+  ['Section', 48, '3.00 rem', 'Breathing room · Major section transitions and hero whitespace'],
+];
+$('spacing-table').innerHTML = `<thead><tr><th scope="col">Step</th><th scope="col" class="num-col">px</th><th scope="col" class="num-col">rem</th><th scope="col">Scale</th><th scope="col">Grouping vs. breathing room</th></tr></thead><tbody>${
+  SPACING.map(([name, px, rem, role]) => `<tr>
+    <th scope="row">${name}</th>
+    <td class="num-col">${px} px</td>
+    <td class="num-col"><code>${rem}</code></td>
+    <td><div class="space-bar-wrap"><span class="space-bar" style="width:${px * 3}px" aria-hidden="true"></span></div></td>
+    <td class="small">${role}</td>
+  </tr>`).join('')
+}</tbody>`;
+
 // Isolated interactive primitives specimen (light & dark)
 const primHtml = label => `
   <div class="stage-kicker">${label}</div>
-  <div class="prim-row">
-    <span><span class="prim-lbl">Inline link</span><a class="prim-link" href="#">Text link</a></span>
-    <span><span class="prim-lbl">Link hover</span><a class="prim-link hover" href="#">Text link</a></span>
-    <span><span class="prim-lbl">Pill toggle</span><span class="prim-seg"><span class="on">Active</span><span>Inactive</span></span></span>
+  <div class="prim-group">
+    <span class="prim-lbl">Button hierarchy · One primary per section, verb-first labels</span>
+    <div class="prim-row">
+      <span class="prim-btn primary">Save changes</span>
+      <span class="prim-btn secondary">Reset view</span>
+      <span class="prim-btn tertiary">Cancel</span>
+    </div>
   </div>
-  <div class="prim-row">
-    <span><span class="prim-lbl">Primary button</span><a class="prim-btn" href="#">Primary action</a></span>
-    <span><span class="prim-lbl">Focus ring</span><a class="prim-btn prim-focus" href="#">Focused</a></span>
-    <span><span class="prim-lbl">Icon container</span><span class="prim-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></span></span>
+  <div class="prim-group">
+    <span class="prim-lbl">Interactive states · Default, hover, focus, active, disabled</span>
+    <div class="prim-states">
+      <span class="prim-btn primary">Default</span>
+      <span class="prim-btn st-hover">Hover</span>
+      <span class="prim-btn st-focus">Focus</span>
+      <span class="prim-btn st-active">Active</span>
+      <span class="prim-btn st-disabled" aria-disabled="true">Disabled</span>
+    </div>
   </div>
-  <div class="prim-row">
+  <div class="prim-group">
+    <div class="prim-row">
+      <span><span class="prim-lbl">Inline link</span><a class="prim-link" href="#">View forecast</a></span>
+      <span><span class="prim-lbl">Link hover</span><a class="prim-link hover" href="#">View forecast</a></span>
+      <span><span class="prim-lbl">Pill toggle</span><span class="prim-seg"><span class="on">Active</span><span>Inactive</span></span></span>
+      <span><span class="prim-lbl">Icon tile</span><span class="prim-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></span></span>
+    </div>
+  </div>
+  <div class="prim-group">
     <div class="prim-card">
-      <span class="prim-lbl">Card &amp; separator</span>
-      <div style="font-size:0.9rem">Primary content on Card</div>
+      <span class="prim-lbl">Card · 1 px border, zero drop shadow</span>
+      <div style="font-size:0.9375rem">Primary content on Card</div>
       <div class="prim-sep"></div>
-      <div style="font-size:0.8125rem;color:var(--sec)">Secondary content below hairline</div>
+      <div style="font-size:0.8125rem;color:var(--sec)">Secondary content below 1 px Separator hairline</div>
     </div>
   </div>`;
 $('prim-l').innerHTML = primHtml('Light · Primitives');
 $('prim-d').innerHTML = primHtml('Dark · Primitives');
 
-const toast = $('toast');
+const toast = $('toast'), toastMsg = $('toastMsg'), toastClose = $('toastClose');
+const hideToast = () => {
+  clearTimeout(toast._t);
+  toast.classList.remove('show');
+};
+toastClose.addEventListener('click', hideToast);
 document.addEventListener('click', async e => {
   const b = e.target.closest('.swc [data-hex], .swc');
   if (!b) return;
   try {
     await navigator.clipboard.writeText(b.dataset.hex);
-    toast.textContent = 'Copied ' + b.dataset.hex;
+    toastMsg.textContent = 'Copied ' + b.dataset.hex;
   } catch (_) {
-    toast.textContent = b.dataset.hex;
+    toastMsg.textContent = b.dataset.hex;
   }
   toast.classList.add('show');
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => toast.classList.remove('show'), 1400);
+  toast._t = setTimeout(hideToast, 4000);
 });
 
 const btn = $('themeToggle'), order = ['auto', 'light', 'dark'];
