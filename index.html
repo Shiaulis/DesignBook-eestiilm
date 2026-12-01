@@ -1413,8 +1413,13 @@ $('prim-l').innerHTML = primHtml('Light · Primitives');
 $('prim-d').innerHTML = primHtml('Dark · Primitives');
 
 const toast = $('toast'), toastMsg = $('toastMsg'), toastClose = $('toastClose');
+let toastTrigger = null;
 const hideToast = () => {
   clearTimeout(toast._t);
+  if (document.activeElement === toastClose) {
+    const target = toastTrigger && toastTrigger.isConnected ? toastTrigger : $('themeToggle');
+    if (target) target.focus({ preventScroll: true });
+  }
   toast.classList.remove('show');
   toastClose.disabled = true;
 };
@@ -1422,6 +1427,7 @@ toastClose.addEventListener('click', hideToast);
 document.addEventListener('click', async e => {
   const b = e.target.closest('.swc [data-hex], .swc');
   if (!b) return;
+  toastTrigger = b.matches('button') ? b : b.querySelector('button');
   try {
     await navigator.clipboard.writeText(b.dataset.hex);
     toastMsg.textContent = 'Copied ' + b.dataset.hex;
