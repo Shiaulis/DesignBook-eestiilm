@@ -1,0 +1,57 @@
+name: Deploy design book to eestiilm.app/design/ via rsync over SSH
+
+on:
+  push:
+    branches:
+      - master  # Run this workflow on master branch updates
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-master
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Only the page and its assets are published; repo docs (README.md, AGENTS.md)
+      # and hidden files (.github/, .git/) stay out of the deploy.
+      - name: Stage design book
+        run: |
+          install -d _site
+          cp index.html _site/
+          cp -R assets _site/
+
+      - name: Set up SSH
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          (umask 077; printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key)
+          (umask 077; printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts)
+
+      - name: Deploy via rsync over SSH
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_TARGET_DIR: ${{ secrets.SSH_TARGET_DIR }}
+        # Refuse to run without a target dir, so --delete can never point at /design/.
+        # -c compares checksums (checkout rewrites every mtime), --delete removes stale
+        # files but only inside design/, and hidden files are never uploaded.
+        run: |
+          : "${SSH_TARGET_DIR:?SSH_TARGET_DIR secret is not set}"
+          rsync -rlcz --delete --chmod=D755,F644 --exclude='.*' --itemize-changes \
+            -e "ssh -i $HOME/.ssh/deploy_key -p $SSH_PORT -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts -o BatchMode=yes" \
+            _site/ "$SSH_USER@$SSH_HOST:$SSH_TARGET_DIR/design/"
+
+      - name: Remove SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
