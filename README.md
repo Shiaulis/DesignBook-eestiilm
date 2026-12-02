@@ -13,7 +13,7 @@ The published copy is at [eestiilm.app/design/](https://eestiilm.app/design/).
 
 ## Deploy
 
-Every push to `master` publishes `index.html` and `assets/` to `eestiilm.app/design/` through `.github/workflows/deploy.yml` (`rsync` over SSH). The workflow uses the same six `SSH_*` GitHub Actions secrets as the website repo: `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`, `SSH_HOST`, `SSH_PORT`, `SSH_USER` and `SSH_TARGET_DIR`.
+This repo has no deploy workflow and needs no deploy secrets. The website repo, [Shiaulis/Website-eestiilm](https://github.com/Shiaulis/Website-eestiilm), publishes the design book: its deploy workflow pulls `index.html` and `assets/` from this repo's `master` branch into `dist/design/`. It runs on every push to `master` in the website repo, or manually through `workflow_dispatch`, so a change merged here goes live on the next website deploy.
 
 ## Making a design change
 
