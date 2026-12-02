@@ -17,16 +17,14 @@ This file describes the setup; update it in the same PR that changes the setup.
 | `assets/symbols/` | Weather symbol renders in light and dark |
 | `assets/website/` | Website section files: Nunito ExtraBold (with its OFL licence) and App Store badges |
 | `assets/*.png` | "Don't" examples for the icon section |
-| `.github/workflows/deploy.yml` | Publishes the design book to `https://eestiilm.app/design/` |
 
 ## Deploy
 
-Every push to `master` runs `.github/workflows/deploy.yml`, which publishes the design book to [eestiilm.app/design/](https://eestiilm.app/design/) on the same Hostinger host as the website.
+This repo has no deploy workflow and needs no deploy secrets. [eestiilm.app/design/](https://eestiilm.app/design/) is published by the deploy workflow in [Shiaulis/Website-eestiilm](https://github.com/Shiaulis/Website-eestiilm).
 
+- That workflow pulls `index.html` and `assets/` from this repo's `master` branch into `dist/design/` and uploads them with the rest of the website.
+- It runs on every push to `master` in `Website-eestiilm`, or manually through `workflow_dispatch`. A merge here goes live on the next website deploy; run the website's deploy workflow by hand to publish it sooner.
 - Only `index.html` and `assets/` are published. Repo docs and hidden files are never uploaded.
-- It uses `rsync --delete` over SSH into `$SSH_TARGET_DIR/design/`, so it only ever deletes files inside `design/`. The website's own deploy excludes `design/` from its `--delete`.
-- It needs the same six GitHub Actions secrets as `Website-eestiilm`: `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`, `SSH_HOST`, `SSH_PORT`, `SSH_USER` and `SSH_TARGET_DIR` (the website's web root, without `design/`).
-- Keep the actions SHA-pinned and in step with `Website-eestiilm/.github/workflows/deploy.yml`.
 - The page is meant to be found by search engines: keep its `<meta name="description">` and `<link rel="canonical" href="https://eestiilm.app/design/">`, and don't add `noindex`.
 - Asset paths in `index.html` stay relative (`assets/...`), so the page works both opened locally and under `/design/`.
 
