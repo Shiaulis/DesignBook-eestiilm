@@ -6,7 +6,7 @@ The design book for Eesti Ilm, an iOS weather app for Estonia. It is the shared 
 
 A design change starts here, then becomes follow-up tickets in each project. The projects keep their own copies of the assets they use; never add this repo to them as a submodule.
 
-This file describes the setup; update it in the same PR that changes the setup.
+This file describes the setup; update it in the same commit that changes the setup.
 
 ## Layout
 
@@ -45,7 +45,6 @@ This repo has no deploy workflow and needs no deploy secrets. [eestiilm.app/desi
 ## Git workflow
 
 - One branch per `EES` ticket, named with the ticket's git branch name.
-- Commit, push, open PRs and comment on GitHub as `telbin-bot`. Never approve or directly merge PRs.
-- Open PRs against `master` ready for review (no `--draft`). `.github/CODEOWNERS` requests `@Shiaulis`. Fix CI failures and review findings with follow-up commits.
-- Enabling squash auto-merge (`gh pr merge --auto --squash`) is allowed only before `@Shiaulis` approves; never run `gh pr merge` on an already-approved PR.
-- Never push to `master`. Never create or push tags.
+- Push straight to `master`, no PRs (owner decision, 2 December 2026). To land a ticket, rebase its branch on `origin/master` (`git pull --rebase`), then push to `master`. Never force-push `master`; it keeps linear history.
+- Commit, push and comment on GitHub as `telbin-bot`.
+- Never create or push tags.
