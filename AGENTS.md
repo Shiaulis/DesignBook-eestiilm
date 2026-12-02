@@ -23,7 +23,7 @@ This file describes the setup; update it in the same commit that changes the set
 This repo has no deploy workflow and needs no deploy secrets. [eestiilm.app/design/](https://eestiilm.app/design/) is published by the deploy workflow in [Shiaulis/Website-eestiilm](https://github.com/Shiaulis/Website-eestiilm).
 
 - That workflow pulls `index.html` and `assets/` from this repo's `master` branch into `dist/design/` and uploads them with the rest of the website.
-- It runs on every push to `master` in `Website-eestiilm`, or manually through `workflow_dispatch`. A merge here goes live on the next website deploy; run the website's deploy workflow by hand to publish it sooner.
+- It runs on every push to `master` in `Website-eestiilm`, or manually through `workflow_dispatch`. A push here goes live on the next website deploy; run the website's deploy workflow by hand to publish it sooner.
 - Only `index.html` and `assets/` are published. Repo docs and hidden files are never uploaded.
 - The page is meant to be found by search engines: keep its `<meta name="description">` and `<link rel="canonical" href="https://eestiilm.app/design/">`, and don't add `noindex`.
 - Asset paths in `index.html` stay relative (`assets/...`), so the page works both opened locally and under `/design/`.
@@ -44,7 +44,8 @@ This repo has no deploy workflow and needs no deploy secrets. [eestiilm.app/desi
 
 ## Git workflow
 
-- One branch per `EES` ticket, named with the ticket's git branch name.
-- Push straight to `master`, no PRs (owner decision, 2 December 2026). To land a ticket, rebase its branch on `origin/master` (`git pull --rebase`), then push to `master`. Never force-push `master`; it keeps linear history.
+- One local branch per `EES` ticket, named with the ticket's git branch name, in its Orca worktree. It exists only because a worktree needs one: never push it to `origin` and never open a PR for it.
+- Push straight to `master`, no PRs (owner decision, 2 December 2026). The worker lands its own ticket: rebase on `origin/master` (`git pull --rebase`), then `git push origin HEAD:master`. If the push is rejected, run `git pull --rebase` again and push again. Never force-push `master`; it keeps linear history.
+- Put the ticket ID in the commit message body as `Refs EES-123` (not `Closes`: the coordinator moves the ticket to `Done`).
 - Commit, push and comment on GitHub as `telbin-bot`.
 - Never create or push tags.

@@ -13,7 +13,7 @@ The published copy is at [eestiilm.app/design/](https://eestiilm.app/design/).
 
 ## Deploy
 
-This repo has no deploy workflow and needs no deploy secrets. The website repo, [Shiaulis/Website-eestiilm](https://github.com/Shiaulis/Website-eestiilm), publishes the design book: its deploy workflow pulls `index.html` and `assets/` from this repo's `master` branch into `dist/design/`. It runs on every push to `master` in the website repo, or manually through `workflow_dispatch`, so a change merged here goes live on the next website deploy.
+This repo has no deploy workflow and needs no deploy secrets. The website repo, [Shiaulis/Website-eestiilm](https://github.com/Shiaulis/Website-eestiilm), publishes the design book: its deploy workflow pulls `index.html` and `assets/` from this repo's `master` branch into `dist/design/`. It runs on every push to `master` in the website repo, or manually through `workflow_dispatch`, so a change pushed here goes live on the next website deploy.
 
 ## Making a design change
 
